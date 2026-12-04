@@ -1,0 +1,88 @@
+"""Compile bounded drawing descriptions into explicit RGBA pixel patches."""
+
+import re
+from typing import Literal
+
+from PIL import Image, ImageDraw
+from pydantic import BaseModel, ConfigDict, Field
+
+MAX_PIXELS = 262144
+
+
+class Operation(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    kind: Literal["pixel", "line", "rectangle", "ellipse", "erase"]
+    x: int = Field(ge=0, le=2047)
+    y: int = Field(ge=0, le=2047)
+    x2: int | None = Field(default=None, ge=0, le=2047)
+    y2: int | None = Field(default=None, ge=0, le=2047)
+    width: int = Field(default=1, ge=1, le=2048)
+    height: int = Field(default=1, ge=1, le=2048)
+    color: str = "#00000000"
+    filled: bool = True
+
+
+def color(value: str) -> str:
+    if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{8}", value):
+        raise ValueError("Color must be #RRGGBBAA")
+    return value.lower()
+
+
+def compile_grid(rows: list[str], legend: dict[str, str], replace: bool) -> list[list]:
+    if not rows or not rows[0] or len(rows) * len(rows[0]) > MAX_PIXELS:
+        raise ValueError("Grid empty or too large")
+    if any(len(row) != len(rows[0]) for row in rows):
+        raise ValueError("Grid rows must have equal width")
+    if any(len(k) != 1 or k == "." for k in legend):
+        raise ValueError("Legend keys must be single characters other than dot")
+    palette = {k: color(v) for k, v in legend.items()}
+    result = []
+    for y, row in enumerate(rows):
+        for x, symbol in enumerate(row):
+            if symbol == ".":
+                if replace:
+                    result.append([x, y, "#00000000"])
+            elif symbol not in palette:
+                raise ValueError(f"Unknown grid symbol: {symbol}")
+            else:
+                result.append([x, y, palette[symbol]])
+    return result
+
+
+def compile_operations(operations: list[dict], width: int, height: int) -> list[list]:
+    if not 1 <= width <= 2048 or not 1 <= height <= 2048:
+        raise ValueError("Canvas limit 2048")
+    if not 1 <= len(operations) <= 512:
+        raise ValueError("Batch must contain 1..512 operations")
+    result = []
+    for raw in operations:
+        op = Operation.model_validate(raw)
+        c = color(op.color) if op.kind != "erase" else "#00000000"
+        x2 = op.x if op.kind == "pixel" else op.x + op.width - 1
+        y2 = op.y if op.kind == "pixel" else op.y + op.height - 1
+        if op.kind == "line":
+            if op.x2 is None or op.y2 is None:
+                raise ValueError("Line requires x2/y2")
+            x2, y2 = op.x2, op.y2
+        if max(op.x, x2) >= width or max(op.y, y2) >= height:
+            raise ValueError("Operation outside canvas")
+        left, top = min(op.x, x2), min(op.y, y2)
+        right, bottom = max(op.x, x2), max(op.y, y2)
+        if (right - left + 1) * (bottom - top + 1) + len(result) > MAX_PIXELS:
+            raise ValueError("Expanded pixel budget exceeded")
+        mask = Image.new("1", (right - left + 1, bottom - top + 1))
+        draw = ImageDraw.Draw(mask)
+        bounds = (0, 0, right - left, bottom - top)
+        if op.kind == "line":
+            draw.line((op.x - left, op.y - top, x2 - left, y2 - top), fill=1)
+        elif op.kind == "ellipse":
+            draw.ellipse(bounds, fill=1 if op.filled else None, outline=1)
+        else:
+            draw.rectangle(bounds, fill=1 if op.filled or op.kind == "erase" else None, outline=1)
+        result.extend(
+            [x + left, y + top, c]
+            for y in range(mask.height)
+            for x in range(mask.width)
+            if mask.getpixel((x, y))
+        )
+    return result

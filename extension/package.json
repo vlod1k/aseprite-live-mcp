@@ -1,0 +1,1 @@
+{"name":"aseprite-live-mcp","displayName":"Aseprite Live MCP","description":"Authenticated local MCP bridge","version":"0.1.0","author":{"name":"Aseprite Live MCP contributors"},"contributes":{"scripts":[{"path":"main.lua"}]}}
