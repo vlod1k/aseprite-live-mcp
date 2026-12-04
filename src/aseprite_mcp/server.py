@@ -14,7 +14,8 @@ from PIL import Image
 
 from .bridge import Bridge
 from .config import load_config
-from .graphics import color, compile_grid, compile_operations
+from .edits import validate_edits
+from .graphics import color, compile_grid, compile_operations, compile_texture
 from .storage import Workspace
 
 
@@ -201,6 +202,38 @@ def build_server():
         saved = storage.publish(data, path)
         staging.unlink()
         return dict(result, path=str(saved))
+
+    @mcp.tool(structured_output=True)
+    async def draw_texture(
+        sprite_id: int,
+        expected_revision: int,
+        width: int,
+        height: int,
+        palette: list[str],
+        style: str = "checker",
+        x: int = 0,
+        y: int = 0,
+        layer: int = 1,
+        frame: int = 1,
+    ) -> dict[str, Any]:
+        """Draw checker, brick, palette gradient or Bayer dither texture in one Undo. Palette #RRGGBBAA, 2..32 colors; max 262144 pixels."""
+        pixels = compile_texture(width, height, palette, style)
+        return await draw(
+            sprite_id,
+            expected_revision,
+            [[px + x, py + y, c] for px, py, c in pixels],
+            layer,
+            frame,
+        )
+
+    @mcp.tool(structured_output=True)
+    async def edit_sprite(
+        sprite_id: int, expected_revision: int, operations: list[dict]
+    ) -> dict[str, Any]:
+        """Transactional layer/palette/selection/region edits. Kinds: create_layer/create_group, update_layer (name/opacity/visible/stack_index/parent/blend), delete_layer, set_palette(colors), select(x,y,width,height), deselect, transform(layer,frame,x,y,width,height,mode=flip_horizontal|flip_vertical|rotate_cw|rotate_ccw). Root layer indices are resolved sequentially; reread state after structural changes. RGB only."""
+        return await bridge.call(
+            "edit", {"operations": validate_edits(operations)}, sprite_id, expected_revision
+        )
 
     @mcp.tool(structured_output=True)
     async def undo(sprite_id: int, expected_revision: int) -> dict[str, Any]:

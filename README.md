@@ -63,6 +63,20 @@ $env:ASEPRITE_MCP_PORT = '9879'
 
 ## Ограничения MVP
 
+## Phase 2 — первый проверенный блок
+
+`batch_draw` дополнен `polygon`/`path` (points в координатах холста) и `runs` (каждый `[x,y,length]`). `draw_texture` создаёт checker, brick, gradient и Bayer dither строго из переданной палитры.
+
+`edit_sprite(sprite_id, expected_revision, operations)` выполняет до 128 allowlisted операций: create_layer/create_group, update_layer (name/opacity/visible/stack_index/parent/blend), delete_layer, set_palette, select/deselect, transform, replace_color, flood_fill. Операции выполняются последовательно в одной транзакции документа; индексы корневых слоёв нужно перечитывать после структурных изменений. Внутренние слои групп пока не являются targets.
+
+Трансформации: горизонтальное/вертикальное отражение и поворот квадратной области на 90°. `replace_color` действует в заданном прямоугольнике. `flood_fill` заполняет компоненту от его верхнего левого угла, оставаясь внутри переданного прямоугольника. Они не используют выделение как маску. Цвета — `#RRGGBBAA`. Selection — UI-состояние: восстанавливается при неуспешном пакете, но собственный Undo выделения не обещается; Undo/Redo относится к документу.
+
+Тесты новых операций выполнены в настоящем Aseprite batch; это не отдельный GUI smoke Phase 2. Для загрузки обновлённого расширения сохраните свою работу и перезапустите Aseprite.
+
+**Phase 2 ещё не закрыт целиком:** duplicate/merge и полноценная адресация вложенных слоёв, clipboard/copy/paste/scale, indexed/grayscale, remap/reduce/extract palette, произвольные маски, outline/shading и GUI-испытания остаются следующими задачами.
+
+### Сохраняющиеся ограничения
+
 - RGB и обычные редактируемые корневые слои; linked cels отвергаются, чтобы не менять соседние кадры. Indexed/grayscale, группы как targets, tilemap и новые animation tools — следующие этапы.
 - Холст максимум 2048×2048; 512 операций и 262144 развёрнутых пикселей на batch; WS 4 MiB. Превью максимум 2048 по стороне и scale 1..16.
 - Revision вычисляется по fingerprint изображений, cels, слоёв, длительностей и палитры. Это не полный номер всех UI-изменений (например, выделений); рисование MVP не использует выделение.
