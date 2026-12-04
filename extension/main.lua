@@ -45,6 +45,11 @@ function init(plugin)
         local ok
         ok,result=pcall(function()
           if req.expires_at and os.time()>req.expires_at then error('EXPIRED_REQUEST',0) end
+          if req.operation=='request_status' then
+            local encoded=cache[args.request_id]
+            if encoded then return {found=true,response=plain(json.decode(encoded))} end
+            return {found=false}
+          end
           if args.path then
             local path=args.path:gsub('\\','/'):lower()
             local root=cfg.root:gsub('\\','/'):lower() .. '/'

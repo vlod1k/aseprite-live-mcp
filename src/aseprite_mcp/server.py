@@ -49,7 +49,7 @@ def build_server():
     @mcp.tool(structured_output=True, annotations=read_only)
     async def request_status() -> dict[str, Any]:
         """Inspect unresolved and recent request results; never retry an unknown mutation."""
-        return bridge.request_status()
+        return await bridge.refresh_status()
 
     @mcp.tool(structured_output=True, annotations=read_only)
     async def get_editor_state() -> dict[str, Any]:

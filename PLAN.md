@@ -17,6 +17,8 @@
 
 ## Phase 1 — Core MVP
 
+Базовый MVP реализован: автоматические tests, реальный GUI smoke и Codex CLI ImageContent проверены. См. docs/PHASE1.md. Ограничения текущей версии (включая отсутствие долговременного request journal и aggregate quotas) перечислены в README; их нельзя считать выполненной release-hardening функциональностью.
+
 1. Создать Git-репозиторий и Python package; установить Python 3.12+, uv environment. Выбрать конкретный MCP SDK v2 release, зафиксировать lock. Проверить import, stdio initialize/list_tools/call_tool.
 2. Получить upstream SHA, лицензии и минимальные тесты отобранных компонентов. Зафиксировать provenance до переноса; не импортировать целые проекты ради нескольких функций.
 3. Реализовать протокол, strict Pydantic validation и error codes; очередь, limits, timeout, request status, session cache. Unit/protocol тесты до подключения GUI.

@@ -101,7 +101,7 @@ class Bridge:
                     await asyncio.wait_for(self.ready.wait(), self.timeout)
                 except TimeoutError:
                     raise BridgeError("DISCONNECTED: start Aseprite with the extension") from None
-            if self.unresolved and operation not in ("ping", "get_editor_state"):
+            if self.unresolved and operation not in ("ping", "get_editor_state", "request_status"):
                 raise BridgeError(
                     "OUTCOME_UNKNOWN: an earlier request is unresolved; inspect request_status"
                 )
@@ -129,9 +129,11 @@ class Bridge:
                 raise ValueError("Request exceeds 4 MiB")
             future = asyncio.get_running_loop().create_future()
             self.pending[request_id] = future
+            received = False
             try:
                 await self.ws.send(payload)
                 response = await asyncio.wait_for(future, self.timeout)
+                received = True
                 if not response.get("ok"):
                     raise BridgeError(str(response.get("error", "EDITOR_ERROR")))
                 return self.qualify(response.get("result", {}))
@@ -140,6 +142,13 @@ class Bridge:
                 raise BridgeError(
                     f"OUTCOME_UNKNOWN: request {request_id}; read state before editing"
                 ) from None
+            except (BridgeError, ConnectionClosed):
+                if not received:
+                    self.unresolved.add(request_id)
+                    raise BridgeError(
+                        f"OUTCOME_UNKNOWN: request {request_id}; inspect request_status"
+                    ) from None
+                raise
             finally:
                 self.pending.pop(request_id, None)
 
@@ -149,6 +158,15 @@ class Bridge:
             "unresolved": sorted(self.unresolved),
             "completed": list(self.completed.values())[-16:],
         }
+
+    async def refresh_status(self):
+        if self.connected:
+            for request_id in list(self.unresolved):
+                result = await self.call("request_status", {"request_id": request_id})
+                if result.get("found"):
+                    self.unresolved.discard(request_id)
+                    self.completed[request_id] = result["response"]
+        return self.request_status()
 
     def qualify(self, value):
         if isinstance(value, list):

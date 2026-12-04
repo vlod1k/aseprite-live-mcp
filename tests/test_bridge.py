@@ -63,3 +63,37 @@ async def test_editor_restart_invalidates_document_handles():
             await peer.recv()
             with pytest.raises(BridgeError, match="STALE_SESSION"):
                 await bridge.call("draw", {}, handle, 0)
+
+
+async def test_disconnect_unknown_is_recovered_from_editor_cache():
+    bridge = Bridge("a" * 64, port=0, timeout=0.2)
+    async with bridge:
+        url = f"ws://127.0.0.1:{bridge.port}"
+        async with connect(url) as peer:
+            await peer.send(json.dumps({"token": "a" * 64, "protocol": 1, "session_id": "same"}))
+            await peer.recv()
+            task = asyncio.create_task(bridge.call("draw", {}))
+            original = json.loads(await peer.recv())
+            await peer.close()
+            with pytest.raises(BridgeError, match="OUTCOME_UNKNOWN"):
+                await task
+        assert original["id"] in bridge.request_status()["unresolved"]
+        async with connect(url) as peer:
+            await peer.send(json.dumps({"token": "a" * 64, "protocol": 1, "session_id": "same"}))
+            await peer.recv()
+            task = asyncio.create_task(bridge.refresh_status())
+            request = json.loads(await peer.recv())
+            assert request["operation"] == "request_status"
+            await peer.send(
+                json.dumps(
+                    {
+                        "id": request["id"],
+                        "ok": True,
+                        "result": {
+                            "found": True,
+                            "response": {"id": original["id"], "ok": True, "result": {"pixels": 1}},
+                        },
+                    }
+                )
+            )
+            assert not (await task)["unresolved"]
