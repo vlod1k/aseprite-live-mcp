@@ -21,11 +21,22 @@ async def test_stdio_discovery_ping_and_rejected_grid(tmp_path):
             "get_palette",
             "extract_palette",
             "generate_palette_ramp",
+            "get_animation",
+            "edit_animation",
+            "set_active_frame",
+            "get_contact_sheet",
+            "compare_frames",
+            "export_animation",
         } <= {t.name for t in tools.tools}
         result = await client.call_tool("ping", {})
         assert result.structured_content["connected"] is False
         result = await client.call_tool(
             "draw_grid", {"sprite_id": 1, "expected_revision": 0, "rows": ["x"], "legend": {}}
+        )
+        assert result.is_error
+        result = await client.call_tool(
+            "edit_animation",
+            {"sprite_id": 1, "expected_revision": 0, "operations": [{"kind": "set_duration"}]},
         )
         assert result.is_error
         result = await client.call_tool(

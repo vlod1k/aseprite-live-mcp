@@ -1,6 +1,6 @@
 # Aseprite Live MCP
 
-Локальный stdio MCP-сервер управляет открытым Aseprite через аутентифицированное Lua WebSocket-расширение. Phase 1 и функциональный gate Phase 2 проверены. Анимационные инструменты Phase 3 ещё не реализованы. Внутренней LLM и телеметрии нет.
+Локальный stdio MCP-сервер управляет открытым Aseprite через аутентифицированное Lua WebSocket-расширение. Реализованы Phase 1–3: live-редактирование, слои/палитры и анимация с экспортом. Проверки и ограничения Phase 3 — в [docs/PHASE3.md](docs/PHASE3.md). Внутренней LLM и телеметрии нет.
 
 ## Установка
 
@@ -8,14 +8,14 @@
 
 ```powershell
 uv --cache-dir .uv-cache sync --locked
-.\scripts\install.ps1 -Port 9891
+.\scripts\install.ps1 -Port 9895
 ```
 
 Команды выполняются из корня репозитория. Установщик копирует собственное расширение в `%APPDATA%\Aseprite\extensions\aseprite-live-mcp`, ограничивает ACL файлов с токеном текущим пользователем и регистрирует `aseprite_live` в Codex. После обновления расширения сохраните свою работу и перезапустите Aseprite. Для обнаружения новых инструментов откройте новый чат Codex.
 
-Текущая установка уже настроена на порт **9891**, workspace `.runtime/assets`. Python запускается клиентом по stdio, отдельный daemon не нужен. Редактор переподключается автоматически. Поддерживается один клиент и один редактор; не запускайте smoke script одновременно с клиентом на том же порту.
+Текущая установка уже настроена на порт **9895**, workspace `.runtime/assets`. Python запускается клиентом по stdio, отдельный daemon не нужен. Редактор переподключается автоматически. Поддерживается один клиент и один редактор; не запускайте smoke script одновременно с клиентом на том же порту.
 
-Другой workspace: `scripts/install.ps1 -Workspace 'C:\path\to\assets' -Port 9891`. Для других MCP-клиентов command — абсолютный путь `.venv\Scripts\python.exe`, args — `-m aseprite_mcp.server`; env: абсолютный `PYTHONPATH` до `src`, `ASEPRITE_MCP_ROOT` и `ASEPRITE_MCP_PORT`, совпадающие с расширением. Клиентские форматы JSON mcpServers и Codex TOML различаются.
+Другой workspace: `scripts/install.ps1 -Workspace 'C:\path\to\assets' -Port 9895`. Для других MCP-клиентов command — абсолютный путь `.venv\Scripts\python.exe`, args — `-m aseprite_mcp.server`; env: абсолютный `PYTHONPATH` до `src`, `ASEPRITE_MCP_ROOT` и `ASEPRITE_MCP_PORT`, совпадающие с расширением. Клиентские форматы JSON mcpServers и Codex TOML различаются.
 
 ## Инструменты и адресация
 
@@ -28,8 +28,31 @@ uv --cache-dir .uv-cache sync --locked
 | get_canvas_preview, get_pixel_data | MCP PNG ImageContent и точные RGBA-пиксели cel |
 | get_palette, extract_palette, generate_palette_ramp | Палитры, статистика цветов и генерация RGBA ramp |
 | undo, redo | История целевого документа |
+| get_animation, edit_animation, set_active_frame | Кадры, миллисекунды, linked cels, теги и направления |
+| get_contact_sheet, compare_frames | Подписанный обзор и точная RGBA-разница кадров |
+| export_animation | Новая папка с PNG sequence / GIF / sheet / Unity bundle / native tileset |
 
 Сначала читать state. `sprite_id` — handle MCP-процесса и editor session, не нативный Sprite.id. Для изменения нужен `expected_revision`; новую revision берите из результата. После перезапуска клиента/редактора перечитайте state. State возвращает дерево `layers`, вложенные `children` и `layer_id` UUID. UUID адресует слой при переименовании и перестановке. Старый `layer` — индекс корневого слоя — сохранён; после структурных изменений перечитывайте индексы. Кадры с 1, координаты с 0, прямоугольники x/y/width/height.
+
+## Анимация и экспорт (Phase 3)
+
+`edit_animation(sprite_id, expected_revision, operations)` объединяет 1..128 операций в один Undo. `create_frame(frame)` вставляет пустой кадр перед указанным индексом (count+1 — в конец); `duplicate_frame(frame)` копирует исходный кадр сразу после него; `delete_frame(frame)` не допускает удаления последнего кадра. `set_duration(frame,duration_ms)` принимает 1..65535 мс. После вставки/удаления используйте новый список frames из ответа: постоянные frame handles не обещаются.
+
+`set_tag(name,from_frame,to_frame,direction,repeats)` создаёт или обновляет единственный тег с этим именем. `delete_tag(name)` удаляет его. Направления: forward, reverse, ping_pong, ping_pong_reverse. Диапазоны включительные, с 1. Дубликаты имён тегов отклоняются как неоднозначные. Изменения тегов участвуют в revision.
+
+`get_animation` возвращает длительности, теги и связи cels. Структурные операции отклоняют заблокированные слои; пиксельная запись в linked cel остаётся запрещена. `set_active_frame` явно активирует документ и кадр; `get_canvas_preview(frame=...)` читает переданный кадр независимо от активного.
+
+`get_contact_sheet` показывает подписи кадр/мс и шахматную подложку. `compare_frames` возвращает ImageContent и точные changed_pixels/alpha_changed_pixels/bounds; RGB под alpha=0 не считается видимой разницей. Это сравнение пикселей, не оценка качества движения.
+
+Пример экспорта: `export_animation(sprite_id, expected_revision, path="exports/walk-v1", format="unity", tag="walk", columns=4)`. path — **новая папка** внутри workspace. Все файлы публикуются одним rename каталога без перезаписи; атомарные bundles поддерживаются на Windows. Форматы: png (последовательность), gif, sprite_sheet, unity (sheet.png + manifest.json), tileset (sheet.png + aseprite.json через native ExportSpriteSheet).
+
+Без tag можно передать from_frame/to_frame и direction. Manifest хранит исходные номера/длительности, loop_range, последовательность playback и теги. Sheet не обрезает кадры, сохраняет пустые и прозрачные области. rect использует верхнее левое начало, unity_rect — нижнее левое. pivot_x/y по умолчанию 0.5/0.5, нормализован от нижнего левого угла; Unity importer не поставляется и импорт в движок не проверен.
+
+GIF имеет порог alpha=128, до 255 видимых цветов на кадр и длительности, округлённые вниз до 10 мс (минимум 10). Manifest сохраняет исходные длительности и фактическую последовательность gif_durations_ms. Одинаковые соседние GIF-кадры могут объединяться кодировщиком. gif_loops=0 означает бесконечный цикл, n — n дополнительных повторов. Этот параметр задаётся явно и не вычисляется из нестандартной семантики Aseprite tag.repeats; исходное repeats сохраняется в manifest.
+
+Tileset: поддержан один tileset, связанный с tilemap-слоем (возможны несколько слоёв того же tileset). Несколько разных связанных наборов, frame/tag options и превышение бюджета отклоняются. Native export подтверждён batch-тестом; GUI gate покрывает остальные четыре формата.
+
+Снимки и sheet ограничены 16M пикселей, кадры — 256, сравнение — 1M пикселей, contact scale — 1..8. При OUTCOME_UNKNOWN staging сохраняется для выяснения результата; автоматическая квота/очистка артефактов относится к последующим фазам.
 
 ## Рисование и цвета
 
@@ -88,17 +111,20 @@ $env:PYTHONPATH = "$PWD\src"
 .venv\Scripts\ruff.exe format --check src tests scripts
 ```
 
-На машине с ограничением loopback sandbox сетевые тесты запускаются с разрешённым localhost. Тесты разделяют unit, настоящий WS peer, stdio MCP и настоящий Aseprite batch; batch не выдаётся за GUI. Последний полный прогон: 30 passed; Ruff clean.
+На машине с ограничением loopback sandbox сетевые тесты запускаются с разрешённым localhost. Тесты разделяют unit, настоящий WS peer, stdio MCP и настоящий Aseprite batch; batch не выдаётся за GUI. Последний полный прогон: 37 passed; Ruff clean.
 
 Отдельные GUI smoke tests создают собственные документы/файлы:
 
 ```powershell
-$env:ASEPRITE_MCP_PORT = '9891'
+$env:ASEPRITE_MCP_PORT = '9895'
 .venv\Scripts\python.exe scripts\live_smoke.py
 .venv\Scripts\python.exe scripts\phase2_smoke.py
+.venv\Scripts\python.exe scripts\phase3_smoke.py
 ```
 
 Phase 2 GUI smoke выполнен на 28 MCP-вызовах: nested UUID layers, copy/paste/scale, masks, selected move, rectangular rotation, outline/shade, Undo/Redo с попиксельным readback, rollback ошибочного edit, indexed paste, palette reduction, preview и save. Изменение неактивного документа не переключило пользовательскую вкладку. Тестовые файлы — .runtime/assets, последнее превью — .runtime/phase2-preview.png.
+
+Phase 3 GUI smoke: 22 успешных MCP-вызова и две отрицательные проверки; восемь различных кадров, тег, длительности, выбранный preview, contact sheet/diff, GIF, PNG sequence, sheet, Unity manifest и save. Результат — .runtime/phase3-result.json, preview — .runtime/phase3-contact.png.
 
 ## Границы текущей версии
 
@@ -109,4 +135,4 @@ Phase 2 GUI smoke выполнен на 28 MCP-вызовах: nested UUID layer
 - Loopback и токен защищают от случайных клиентов; враждебный процесс того же пользователя/подмена сервера вне модели защиты.
 - Ручное удаление: codex mcp remove aseprite_live, затем убрать только своё расширение. Пользовательские assets не удалять.
 
-Архитектура: ARCHITECTURE.md, дорожная карта: PLAN.md, журналы: docs/PHASE1.md и docs/PHASE2.md. Код написан заново; чужой код не включён.
+Архитектура: ARCHITECTURE.md, дорожная карта: PLAN.md, журналы: docs/PHASE1.md, docs/PHASE2.md и docs/PHASE3.md. Код написан заново; чужой код не включён.

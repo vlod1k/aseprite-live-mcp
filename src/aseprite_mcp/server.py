@@ -12,6 +12,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import CallToolResult, ImageContent, TextContent, ToolAnnotations
 from PIL import Image
 
+from .animation_tools import register_animation
 from .bridge import Bridge
 from .config import load_config
 from .edits import Edit, validate_edits
@@ -41,7 +42,7 @@ def build_server():
         "aseprite-live",
         lifespan=lifespan,
         instructions="Live Aseprite. Read state first; mutations require sprite_id and expected_revision. "
-        "RGB raster layers only. Never retry a mutation after OUTCOME_UNKNOWN; inspect state. "
+        "RGB, grayscale and single-palette indexed raster editing. Never retry a mutation after OUTCOME_UNKNOWN; inspect state. "
         "Save writes a new copy and leaves the original document filename/modified flag unchanged.",
     )
 
@@ -347,6 +348,7 @@ def build_server():
         """Redo one editor action for the explicit sprite."""
         return await bridge.call("redo", {}, sprite_id, expected_revision)
 
+    register_animation(mcp, bridge, storage, read_only)
     return mcp
 
 

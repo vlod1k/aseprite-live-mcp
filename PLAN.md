@@ -44,6 +44,8 @@
 
 ## Phase 3 — Animation
 
+Gate выполнен: 37 tests, реальный GUI smoke восьми кадров, независимое ревью и regression fix tileset revision. Проверки, решения и ограничения — `docs/PHASE3.md`.
+
 1. Frames list/create/duplicate/delete/active/duration; ms↔seconds, индексация с 1, обновление handles после вставки.
 2. Tags и направления; loop range и timing в export manifest.
 3. Contact sheet с кадрами/временами, GIF loop artifact, compare_frames с прозрачностью.

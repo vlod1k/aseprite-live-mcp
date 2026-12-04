@@ -16,10 +16,24 @@ local function sprite(id)
 end
 local function describe(s)
   local layers, fingerprint = {}, {s.width,s.height,#s.frames,tostring(s.colorMode),s.transparentColor}
+  fingerprint[#fingerprint+1]='tilesets:'..#s.tilesets
+  for ti=1,#s.tilesets do
+    local tiles=s.tilesets[ti]
+    fingerprint[#fingerprint+1]=table.concat({'tileset',ti,tiles.name,tiles.baseIndex,#tiles},':')
+    for i=0,#tiles-1 do
+      local im=tiles:tile(i).image
+      fingerprint[#fingerprint+1]=table.concat({i,im.id,im.version,im.width,im.height},':')
+    end
+  end
   local function visit(list,expose)
   for i,l in ipairs(list) do
     if expose then layers[#layers+1]={index=i,name=l.name,visible=l.isVisible,raster=not l.isGroup and not l.isTilemap and not l.isReference} end
     fingerprint[#fingerprint+1]=tostring(l.uuid) .. l.name .. tostring(l.isVisible) .. tostring(l.isEditable) .. tostring(l.opacity) .. tostring(l.blendMode) .. tostring(l.stackIndex) .. tostring(l.isBackground)
+    if l.isTilemap then
+      for ti=1,#s.tilesets do
+        if s.tilesets[ti]==l.tileset then fingerprint[#fingerprint+1]='binding:'..ti;break end
+      end
+    end
     if l.isGroup then visit(l.layers,false) else
     for _,c in ipairs(l.cels) do
       fingerprint[#fingerprint+1]=table.concat({c.frameNumber,c.image.id,c.image.version,c.position.x,c.position.y,c.opacity,c.zIndex}, ':')
@@ -43,6 +57,9 @@ local function describe(s)
   end
   fingerprint[#fingerprint+1]=table.concat(bits)
   for i=1,#s.frames do fingerprint[#fingerprint+1]=s.frames[i].duration end
+  for _,t in ipairs(s.tags) do
+    fingerprint[#fingerprint+1]=table.concat({t.name,t.fromFrame.frameNumber,t.toFrame.frameNumber,tostring(t.aniDir),t.repeats},':')
+  end
   for pi=1,#s.palettes do
     local p=s.palettes[pi]
     for i=0,#p-1 do fingerprint[#fingerprint+1]=p:getColor(i).rgbaPixel end
@@ -55,6 +72,15 @@ local function describe(s)
           revision=old.n,frames=#s.frames,layers=layers,color_mode=tostring(s.colorMode)}
 end
 local handlers = {}
+local animation=dofile(folder .. 'animation.lua')(H,describe)
+handlers.get_animation=function(a,s) return animation.get(s) end
+handlers.edit_animation=animation.edit
+handlers.animation_snapshot=animation.snapshot
+handlers.export_tileset=animation.tileset
+handlers.set_active_frame=function(a,s)
+  local frame=integer(a.frame,1,#s.frames)
+  app.sprite=s;app.frame=s.frames[frame];return animation.get(s)
+end
 handlers.ping=function() return {version=tostring(app.version),api_version=app.apiVersion,ui=app.isUIAvailable} end
 handlers.get_editor_state=function()
   local sprites={}
@@ -250,7 +276,7 @@ function M.execute(op,args,target,revision)
     s=sprite(target)
     if revision ~= nil and describe(s).revision ~= revision then fail('STATE_CONFLICT') end
   elseif op~='ping' and op~='get_editor_state' and op~='create_sprite' and op~='open_sprite' then fail('TARGET_REQUIRED') end
-  if s and (op=='edit' or op=='draw') then
+  if s and (op=='edit' or op=='draw' or op=='edit_animation' or op=='export_tileset') then
     local active=app.sprite
     app.sprite=s
     H.spent=0

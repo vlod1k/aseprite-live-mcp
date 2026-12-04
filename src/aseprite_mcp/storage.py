@@ -2,6 +2,7 @@
 
 import os
 import re
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -43,3 +44,26 @@ class Workspace:
         finally:
             if os.path.exists(staging):
                 os.unlink(staging)
+
+    def publish_bundle(self, files: dict[str, bytes], name: str) -> Path:
+        """Publish a complete new directory on this filesystem, never replacing a target."""
+        target = self.resolve(name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        staging = Path(tempfile.mkdtemp(dir=target.parent, prefix=".bundle-"))
+        try:
+            for filename, data in files.items():
+                if Path(filename).name != filename or filename in (".", ".."):
+                    raise ValueError("Bundle filenames must be plain names")
+                with (staging / filename).open("xb") as stream:
+                    stream.write(data)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            # Windows rename is no-clobber for files and directories. On POSIX,
+            # atomically reserve target first; do not silently replace an empty dir.
+            if os.name != "nt":
+                raise ValueError("Atomic directory bundles currently require Windows")
+            os.rename(staging, target)
+            return target
+        finally:
+            if staging.exists():
+                shutil.rmtree(staging)
