@@ -1,45 +1,83 @@
-# Aseprite Live MCP — Phase 1
+# Aseprite Live MCP
 
-Python MCP-сервер управляет открытым Aseprite через локальное Lua-расширение. Внутренней LLM и телеметрии нет.
-
-## Состояние
-
-Реализованы stdio MCP, аутентифицированный loopback WebSocket, состояние документов, создание/открытие, активация, безопасное сохранение новой копии, RGB-рисование, PNG ImageContent, Undo/Redo. Работает один клиент с одним редактором. Это MVP, не реализация всех этапов PLAN.md.
-
-Испытано на Windows, Aseprite 1.3.18.6 / API 41, Python 3.14.9, MCP SDK 2.3.0. Зависимости зафиксированы в uv.lock.
+Локальный stdio MCP-сервер управляет открытым Aseprite через аутентифицированное Lua WebSocket-расширение. Phase 1 и функциональный gate Phase 2 проверены. Анимационные инструменты Phase 3 ещё не реализованы. Внутренней LLM и телеметрии нет.
 
 ## Установка
 
-Из корня проекта в PowerShell:
+Проверено: Windows, Aseprite 1.3.18.6 / API 41, Python 3.14.9, MCP SDK 2.3.0. Нужны установленный Aseprite, Python 3.12+ и uv.
 
 ```powershell
-uv --cache-dir .uv-cache sync
-.\scripts\install.ps1
+uv --cache-dir .uv-cache sync --locked
+.\scripts\install.ps1 -Port 9891
 ```
 
-Установщик копирует собственное расширение в `%APPDATA%\Aseprite\extensions\aseprite-live-mcp`, ограничивает ACL файлов с токеном текущим пользователем и добавляет `aseprite_live` через `codex mcp add`. После обновления расширения нужен перезапуск Aseprite. Сохраните свою работу до перезапуска. В Codex откройте новый чат для обнаружения новых MCP-инструментов.
+Команды выполняются из корня репозитория. Установщик копирует собственное расширение в `%APPDATA%\Aseprite\extensions\aseprite-live-mcp`, ограничивает ACL файлов с токеном текущим пользователем и регистрирует `aseprite_live` в Codex. После обновления расширения сохраните свою работу и перезапустите Aseprite. Для обнаружения новых инструментов откройте новый чат Codex.
 
-В этой рабочей установке использован порт **9879**. Для повторной установки с той же конфигурацией:
+Текущая установка уже настроена на порт **9891**, workspace `.runtime/assets`. Python запускается клиентом по stdio, отдельный daemon не нужен. Редактор переподключается автоматически. Поддерживается один клиент и один редактор; не запускайте smoke script одновременно с клиентом на том же порту.
 
-```powershell
-.\scripts\install.ps1 -Port 9879
-```
+Другой workspace: `scripts/install.ps1 -Workspace 'C:\path\to\assets' -Port 9891`. Для других MCP-клиентов command — абсолютный путь `.venv\Scripts\python.exe`, args — `-m aseprite_mcp.server`; env: абсолютный `PYTHONPATH` до `src`, `ASEPRITE_MCP_ROOT` и `ASEPRITE_MCP_PORT`, совпадающие с расширением. Клиентские форматы JSON mcpServers и Codex TOML различаются.
 
-Сервер запускается клиентом по stdio; вручную держать Python-процесс не нужно. Если нет Aseprite-соединения, `ping` возвращает `connected=false`. Не запускайте одновременно smoke script и клиент на одном порту.
+## Инструменты и адресация
 
-Для другого MCP-клиента: command — абсолютный путь `.venv\Scripts\python.exe`, args — `-m aseprite_mcp.server`; env `PYTHONPATH` — абсолютная папка `src`, `ASEPRITE_MCP_ROOT` — разрешённая папка ресурсов, `ASEPRITE_MCP_PORT` — порт, совпадающий с extension/config.lua. JSON `mcpServers` и Codex TOML — разные клиентские форматы.
+| Инструменты | Назначение |
+| --- | --- |
+| ping, request_status, get_editor_state | Связь, восстановление ответа и текущее состояние |
+| create/open/set_active/close/save_sprite | Документы и сохранение новой копии |
+| draw_pixels, draw_grid, batch_draw, draw_texture | Компактное рисование и текстуры |
+| edit_sprite | Транзакционные операции со слоями, пикселями, палитрами и выделениями |
+| get_canvas_preview, get_pixel_data | MCP PNG ImageContent и точные RGBA-пиксели cel |
+| get_palette, extract_palette, generate_palette_ramp | Палитры, статистика цветов и генерация RGBA ramp |
+| undo, redo | История целевого документа |
 
-## Инструменты и использование
+Сначала читать state. `sprite_id` — handle MCP-процесса и editor session, не нативный Sprite.id. Для изменения нужен `expected_revision`; новую revision берите из результата. После перезапуска клиента/редактора перечитайте state. State возвращает дерево `layers`, вложенные `children` и `layer_id` UUID. UUID адресует слой при переименовании и перестановке. Старый `layer` — индекс корневого слоя — сохранён; после структурных изменений перечитывайте индексы. Кадры с 1, координаты с 0, прямоугольники x/y/width/height.
 
-`ping`, `request_status`, `get_editor_state`, `create_sprite`, `set_active_sprite`, `open_sprite`, `close_sprite`, `save_sprite`, `draw_pixels`, `draw_grid`, `batch_draw`, `get_canvas_preview`, `undo`, `redo`.
+## Рисование и цвета
 
-Сначала читать state. `sprite_id` — непрозрачный числовой handle текущего MCP-процесса и editor session, не нативный Sprite.id. Для изменения передать `expected_revision`; взять новую revision из результата. После перезапуска редактора перечитать state. Имена слоёв не служат ID; MVP использует индекс корневого растрового слоя и номер кадра с 1.
+Цвета — `#RRGGBBAA`. `draw_grid` принимает строки и legend вроде `{"r":"#ff0000ff"}`. Точка пропускает пиксель; `replace_transparent=true` стирает. Выход за холст отклоняет весь запрос. `batch_draw` поддерживает pixel, line, rectangle, ellipse, erase, polygon, path, runs. Polygon/path: points в координатах холста; runs: `[x,y,length]`.
 
-`draw_grid`: строки символов + legend вида `{"r":"#ff0000ff"}`. Точка пропускает пиксель; `replace_transparent=true` стирает. Цвета всегда `#RRGGBBAA`. `batch_draw`: pixel, line, rectangle, ellipse, erase; операции применяются одним Undo. Координаты с 0; выход за холст отклоняется целиком.
+`draw_texture`: checker, brick, gradient, Bayer dither строго из переданной палитры. Все drawing tools поддерживают `layer_id` и `respect_selection`. При respect_selection изменяются только выбранные пиксели; пустое выделение не означает весь холст.
 
-Сохранение **всегда создаёт новую копию**, не меняет filename/modified flag открытого документа. Поэтому `close_sprite` может отказать даже после save-copy; сохранённый результат уже находится на диске. Функции discard/overwrite намеренно отсутствуют. Пользовательские файлы не перезаписываются.
+`create_sprite` поддерживает color_mode=rgb/indexed/grayscale и необязательную palette. Indexed получает прозрачный/чёрный/белый default; индекс 0 custom-палитры должен быть прозрачным. Запись indexed выбирает ближайшую видимую RGBA-запись; alpha=0 — transparentColor. Grayscale использует яркость и alpha. Упакованный RGBA не записывается как индекс.
 
-При `OUTCOME_UNKNOWN` не повторять рисунок: `request_status` показывает неизвестные и недавние запросы. До разрешения неизвестного запроса новые мутации блокируются; чтение state доступно. Сервер не обещает exactly-once после перезапуска процесса.
+## edit_sprite
+
+operations — типизированный массив из 1..128 операций. Изменения документа объединяются в одну транзакцию/Undo. Ошибка откатывает документ, выделение и приватный clipboard; прежний активный документ восстанавливается. Нет выполнения Lua или произвольного app.command.
+
+| kind | Поля и поведение |
+| --- | --- |
+| create_layer / create_group | name, необязательный parent_id или корневой parent |
+| update_layer | layer_id/layer, name, opacity, visible, stack_index, parent_id/parent, blend |
+| delete_layer / duplicate_layer | layer_id/layer; duplicate допускает name и рекурсивно копирует группу |
+| merge_down | Сливает обычные соседние растровые слои одной группы через официальный MergeDownLayer |
+| set_palette | colors; меняет свотчи, не remap индексов. Не допускает потерю используемых indexed-индексов |
+| remap_colors | mapping: точные RGBA source→destination по всем cels; shared image обрабатывается один раз |
+| reduce_colors | colors: nearest-RGBA сокращение всего документа до заданной палитры с сохранением прозрачности |
+| select / deselect | Прямоугольник или очистка выделения |
+| select_mask / move_selection | rows из x/точек, x/y — начало маски; dx/dy — новая позиция начала маски, без перемещения пикселей |
+| copy / paste | copy: исходный прямоугольник; paste: x/y. Clipboard — неизменяемый внутренний RGBA-снимок |
+| move / scale | Исходный прямоугольник; dx/dy — destination (по умолчанию исходная позиция); scale: target_width/target_height |
+| transform | mode: flip_horizontal/flip_vertical/rotate_cw/rotate_ccw; поворот 90° меняет ширину/высоту |
+| flood_fill | Компонента от верхнего левого угла переданного прямоугольника, внутри его границ |
+| replace_color | source_color и color в прямоугольнике; точное source-сопоставление |
+| outline | color; внешний 4-связный контур прозрачных пикселей внутри области |
+| shade | colors от тёмного к светлому, direction=left/right/up/down — сторона света; только непрозрачные пиксели |
+| mirror | axis=horizontal/vertical; копирует левую/верхнюю половину на противоположную |
+
+Пиксельные операции используют layer_id/layer и frame (default 1). Scale — nearest-neighbor; destination целиком помещается на холсте. Move/scale очищают исходную область и размещают снимок, сохраняя исходные off-canvas пиксели cel. Paste заменяет пиксели прямоугольника, включая прозрачные; отверстия маски clipboard оставляют destination неизменным.
+
+respect_selection для copy/move/scale/transform захватывает исходную маску и переносит её с содержимым. Для paste/draw/fill/replace/outline/shade/mirror маска ограничивает destination. Глобальные remap/reduce не принимают этот флаг. Selection — UI-состояние: восстанавливается при неуспешном пакете, но собственный Undo выделения не обещается.
+
+Учитываются заблокированные предки/потомки. Reference/tilemap/background отвергаются как цели растрового редактирования. Background можно читать/копировать; opaque indexed background учитывается при декодировании. Linked cels отвергаются для локального редактирования; глобальный remap обрабатывает их shared image один раз. Group opacity/blend не подменяются выдуманным API.
+
+## Палитры, превью и сохранение
+
+extract_palette считает частоты хранимых цветов по всем cels, включая скрытые слои, сортирует по частоте и hex; truncated сообщает об усечении. Это не палитра composited canvas и не k-means. generate_palette_ramp интерполирует RGBA endpoints. Для indexed reduce_colors transparentColor должен указывать на прозрачную запись новой палитры. Палитры с изменениями по кадрам отклоняются.
+
+get_pixel_data — raw RGBA строки cel с учётом позиции, без opacity/blend композиции. get_canvas_preview — composited PNG, nearest-neighbor увеличение и постоянный локальный PNG-путь. Доставка ImageContent до Codex CLI проверена; визуальное распознавание моделью остаётся ошибочным.
+
+save_sprite создаёт новую копию, не меняет filename/modified flag открытого документа. close_sprite может отказать даже после save-copy; сохранённый результат уже находится на диске. Функции discard/overwrite отсутствуют.
+
+При OUTCOME_UNKNOWN не повторяйте рисунок: request_status получает ответ из bounded Lua cache без повторного исполнения. До разрешения неизвестного запроса новые мутации блокируются; чтение state доступно. Если кеш утратил ответ, статус остаётся неизвестным. Exactly-once между перезапусками не обещается.
 
 ## Проверки
 
@@ -50,38 +88,25 @@ $env:PYTHONPATH = "$PWD\src"
 .venv\Scripts\ruff.exe format --check src tests scripts
 ```
 
-На машине с ограничением loopback sandbox сетевые тесты нужно запускать с доступом к localhost. Тесты Python охватывают raster validation, файловые пути, no-clobber, настоящий WS handshake/reconnect/timeout, stale session и реальный stdio MCP. Lua-тест запускает установленный Aseprite **batch** и проверяет Undo/Redo, prevalidation, cel offset, off-canvas preservation, opacity revision и отказ linked-cel.
+На машине с ограничением loopback sandbox сетевые тесты запускаются с разрешённым localhost. Тесты разделяют unit, настоящий WS peer, stdio MCP и настоящий Aseprite batch; batch не выдаётся за GUI. Последний полный прогон: 30 passed; Ruff clean.
 
-Отдельное GUI-испытание (создаёт собственные новые спрайты и файлы):
+Отдельные GUI smoke tests создают собственные документы/файлы:
 
 ```powershell
-$env:ASEPRITE_MCP_PORT = '9879'
+$env:ASEPRITE_MCP_PORT = '9891'
 .venv\Scripts\python.exe scripts\live_smoke.py
+.venv\Scripts\python.exe scripts\phase2_smoke.py
 ```
 
-Выполнен реальный GUI→MCP цикл рисования/Undo/Redo/PNG/save/reopen с отказом stale revision и overwrite. PNG получен стандартным ImageContent через SDK-клиент, сохранён и визуально открыт агентом. Затем отдельный установленный Codex CLI 0.166.0 вызвал get_editor_state и get_canvas_preview, получил image-блок и описал зелёный блок сверху справа и синий ниже слева. Красную метку модель пропустила; поддержка изображений подтверждена, полнота художественной оценки не гарантируется. Для теста были разрешены только два читающих инструмента; глобальные approval-настройки не ослаблялись. В текущем чате новые инструменты ещё не появились — откройте новый чат.
+Phase 2 GUI smoke выполнен на 28 MCP-вызовах: nested UUID layers, copy/paste/scale, masks, selected move, rectangular rotation, outline/shade, Undo/Redo с попиксельным readback, rollback ошибочного edit, indexed paste, palette reduction, preview и save. Изменение неактивного документа не переключило пользовательскую вкладку. Тестовые файлы — .runtime/assets, последнее превью — .runtime/phase2-preview.png.
 
-## Ограничения MVP
+## Границы текущей версии
 
-## Phase 2 — первый проверенный блок
+- Холст 2048×2048; 512 primitives / 262144 развёрнутых пикселей; 128 document edits; 4 MiB WS JSON. Консервативный бюджет image/snapshot allocations на batch — 256 MiB.
+- Регионы/маски — 262144 пикселя; palette extract/reduce — 1M суммарных хранимых пикселей. Preview до 2048 по стороне, scale 1..16.
+- Редукция — ближайшая RGBA-палитра, shading — управляемая ramp. Художественные решения принимает агент.
+- Lua request cache — 256 ответов, без durable journal/TTL. Квота всех открытых документов, preview retention/cleanup, multi-client broker, uninstall/doctor и release packaging — последующие этапы.
+- Loopback и токен защищают от случайных клиентов; враждебный процесс того же пользователя/подмена сервера вне модели защиты.
+- Ручное удаление: codex mcp remove aseprite_live, затем убрать только своё расширение. Пользовательские assets не удалять.
 
-`batch_draw` дополнен `polygon`/`path` (points в координатах холста) и `runs` (каждый `[x,y,length]`). `draw_texture` создаёт checker, brick, gradient и Bayer dither строго из переданной палитры.
-
-`edit_sprite(sprite_id, expected_revision, operations)` выполняет до 128 allowlisted операций: create_layer/create_group, update_layer (name/opacity/visible/stack_index/parent/blend), delete_layer, set_palette, select/deselect, transform, replace_color, flood_fill. Операции выполняются последовательно в одной транзакции документа; индексы корневых слоёв нужно перечитывать после структурных изменений. Внутренние слои групп пока не являются targets.
-
-Трансформации: горизонтальное/вертикальное отражение и поворот квадратной области на 90°. `replace_color` действует в заданном прямоугольнике. `flood_fill` заполняет компоненту от его верхнего левого угла, оставаясь внутри переданного прямоугольника. Они не используют выделение как маску. Цвета — `#RRGGBBAA`. Selection — UI-состояние: восстанавливается при неуспешном пакете, но собственный Undo выделения не обещается; Undo/Redo относится к документу.
-
-Тесты новых операций выполнены в настоящем Aseprite batch; это не отдельный GUI smoke Phase 2. Для загрузки обновлённого расширения сохраните свою работу и перезапустите Aseprite.
-
-**Phase 2 ещё не закрыт целиком:** duplicate/merge и полноценная адресация вложенных слоёв, clipboard/copy/paste/scale, indexed/grayscale, remap/reduce/extract palette, произвольные маски, outline/shading и GUI-испытания остаются следующими задачами.
-
-### Сохраняющиеся ограничения
-
-- RGB и обычные редактируемые корневые слои; linked cels отвергаются, чтобы не менять соседние кадры. Indexed/grayscale, группы как targets, tilemap и новые animation tools — следующие этапы.
-- Холст максимум 2048×2048; 512 операций и 262144 развёрнутых пикселей на batch; WS 4 MiB. Превью максимум 2048 по стороне и scale 1..16.
-- Revision вычисляется по fingerprint изображений, cels, слоёв, длительностей и палитры. Это не полный номер всех UI-изменений (например, выделений); рисование MVP не использует выделение.
-- Кеш ответов Lua ограничен 256 записями, без долговременного журнала и TTL. Строгий общий бюджет всех открытых документов и automatic cleanup/quotas ещё не реализованы.
-- Loopback и токен защищают от случайных клиентов; враждебный процесс того же пользователя и подмена сервера вне модели защиты.
-- Удаление пока вручную: `codex mcp remove aseprite_live`, затем убрать только папку собственного расширения. Скрипт uninstall, doctor, discovery и release packaging относятся к Phase 7.
-
-Проектные решения: ARCHITECTURE.md, дорожная карта: PLAN.md, журнал исполнения: docs/PHASE1.md. Код написан заново; чужой код не включён.
+Архитектура: ARCHITECTURE.md, дорожная карта: PLAN.md, журналы: docs/PHASE1.md и docs/PHASE2.md. Код написан заново; чужой код не включён.

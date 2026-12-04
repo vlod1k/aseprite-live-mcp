@@ -32,6 +32,8 @@
 
 ## Phase 2 — Advanced Drawing
 
+**Статус:** функциональный gate выполнен для документированной поверхности и лимитов. 30 тестов прошли; отдельный GUI MCP smoke — 28 вызовов, с попиксельной проверкой Undo/Redo, rollback и сохранением активного документа. Реализация и ограничения: README.md и docs/PHASE2.md.
+
 1. Расширить batch: RLE/ranges, polygon/path, flood fill, erase/replace/stamp/pattern; strict schema для каждого вида. Ошибка в середине откатывает всё.
 2. Ввести полноценные layer handles: groups, create/delete/rename/duplicate/merge/reorder, visibility/opacity/blend. Проверить locked/reference/tilemap и nested groups.
 3. Palette get/set/extract/generate/remap/reduce. Сначала RGB; затем indexed/grayscale с тестами transparency и чтения индексов, без RGBA packing в indexed.

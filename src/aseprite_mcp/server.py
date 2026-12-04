@@ -5,7 +5,7 @@ import logging
 import uuid
 from contextlib import asynccontextmanager
 from io import BytesIO
-from typing import Any
+from typing import Any, Literal
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -14,9 +14,17 @@ from PIL import Image
 
 from .bridge import Bridge
 from .config import load_config
-from .edits import validate_edits
+from .edits import Edit, validate_edits
 from .graphics import color, compile_grid, compile_operations, compile_texture
+from .palettes import generate_palette
 from .storage import Workspace
+
+
+def validated(function, *args):
+    try:
+        return function(*args)
+    except (ValueError, TypeError) as error:
+        raise ToolError("INVALID_ARGUMENT: " + str(error)[:1000]) from None
 
 
 def build_server():
@@ -58,8 +66,13 @@ def build_server():
         return await bridge.call("get_editor_state", {})
 
     @mcp.tool(structured_output=True)
-    async def create_sprite(width: int, height: int) -> dict[str, Any]:
-        """Create a new unsaved RGB sprite, maximum 2048 per side."""
+    async def create_sprite(
+        width: int,
+        height: int,
+        color_mode: Literal["rgb", "indexed", "grayscale"] = "rgb",
+        palette: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Create an unsaved sprite, max 2048/side. Indexed mode uses an explicit transparent/black/white default palette; custom palette index 0 must be transparent."""
         if (
             type(width) is not int
             or type(height) is not int
@@ -67,7 +80,14 @@ def build_server():
             or not 1 <= height <= 2048
         ):
             raise ValueError("Dimensions must be integers 1..2048")
-        return await bridge.call("create_sprite", {"width": width, "height": height})
+        if palette is not None:
+            if not 1 <= len(palette) <= 256:
+                raise ToolError("INVALID_ARGUMENT: palette needs 1..256 colors")
+            palette = [validated(color, c) for c in palette]
+        return await bridge.call(
+            "create_sprite",
+            {"width": width, "height": height, "color_mode": color_mode, "palette": palette},
+        )
 
     @mcp.tool(structured_output=True)
     async def set_active_sprite(sprite_id: int) -> dict[str, Any]:
@@ -94,27 +114,43 @@ def build_server():
                 return s
         raise ValueError("NO_DOCUMENT")
 
-    async def draw(sprite_id, expected_revision, pixels, layer, frame):
+    async def draw(
+        sprite_id, expected_revision, pixels, layer, frame, layer_id=None, respect_selection=False
+    ):
         if len(pixels) > 262144:
             raise ValueError("Pixel budget exceeded")
         normalized = []
         for p in pixels:
             if len(p) != 3 or type(p[0]) is not int or type(p[1]) is not int:
-                raise ValueError("Pixel must be [integer x, integer y, #RRGGBBAA]")
-            normalized.append([p[0], p[1], color(p[2])])
+                raise ToolError("INVALID_ARGUMENT: pixel must be [integer x, integer y, #RRGGBBAA]")
+            normalized.append([p[0], p[1], validated(color, p[2])])
         return await bridge.call(
             "draw",
-            {"pixels": normalized, "layer": layer, "frame": frame},
+            {
+                "pixels": normalized,
+                "layer": layer,
+                "frame": frame,
+                "layer_id": layer_id,
+                "respect_selection": respect_selection,
+            },
             sprite_id,
             expected_revision,
         )
 
     @mcp.tool(structured_output=True)
     async def draw_pixels(
-        sprite_id: int, expected_revision: int, pixels: list[list], layer: int = 1, frame: int = 1
+        sprite_id: int,
+        expected_revision: int,
+        pixels: list[list],
+        layer: int = 1,
+        frame: int = 1,
+        layer_id: str | None = None,
+        respect_selection: bool = False,
     ) -> dict[str, Any]:
         """Atomically paint [x,y,#RRGGBBAA] pixels on one RGB raster layer/frame."""
-        return await draw(sprite_id, expected_revision, pixels, layer, frame)
+        return await draw(
+            sprite_id, expected_revision, pixels, layer, frame, layer_id, respect_selection
+        )
 
     @mcp.tool(structured_output=True)
     async def draw_grid(
@@ -127,15 +163,19 @@ def build_server():
         replace_transparent: bool = False,
         layer: int = 1,
         frame: int = 1,
+        layer_id: str | None = None,
+        respect_selection: bool = False,
     ) -> dict[str, Any]:
         """Paint a symbol matrix in one Undo step. Dot skips pixels unless replace_transparent=true."""
-        pixels = compile_grid(rows, legend, replace_transparent)
+        pixels = validated(compile_grid, rows, legend, replace_transparent)
         return await draw(
             sprite_id,
             expected_revision,
             [[px + x, py + y, c] for px, py, c in pixels],
             layer,
             frame,
+            layer_id,
+            respect_selection,
         )
 
     @mcp.tool(structured_output=True)
@@ -145,11 +185,15 @@ def build_server():
         operations: list[dict],
         layer: int = 1,
         frame: int = 1,
+        layer_id: str | None = None,
+        respect_selection: bool = False,
     ) -> dict[str, Any]:
         """Atomic pixel/line/rectangle/ellipse/erase operations. Bounds are strict; colors #RRGGBBAA."""
         s = await state(sprite_id)
-        pixels = compile_operations(operations, s["width"], s["height"])
-        return await draw(sprite_id, expected_revision, pixels, layer, frame)
+        pixels = validated(compile_operations, operations, s["width"], s["height"])
+        return await draw(
+            sprite_id, expected_revision, pixels, layer, frame, layer_id, respect_selection
+        )
 
     @mcp.tool(annotations=read_only)
     async def get_canvas_preview(sprite_id: int, frame: int = 1, scale: int = 4) -> CallToolResult:
@@ -215,25 +259,83 @@ def build_server():
         y: int = 0,
         layer: int = 1,
         frame: int = 1,
+        layer_id: str | None = None,
+        respect_selection: bool = False,
     ) -> dict[str, Any]:
         """Draw checker, brick, palette gradient or Bayer dither texture in one Undo. Palette #RRGGBBAA, 2..32 colors; max 262144 pixels."""
-        pixels = compile_texture(width, height, palette, style)
+        pixels = validated(compile_texture, width, height, palette, style)
         return await draw(
             sprite_id,
             expected_revision,
             [[px + x, py + y, c] for px, py, c in pixels],
             layer,
             frame,
+            layer_id,
+            respect_selection,
         )
 
     @mcp.tool(structured_output=True)
     async def edit_sprite(
-        sprite_id: int, expected_revision: int, operations: list[dict]
+        sprite_id: int, expected_revision: int, operations: list[Edit]
     ) -> dict[str, Any]:
-        """Transactional layer/palette/selection/region edits. Kinds: create_layer/create_group, update_layer (name/opacity/visible/stack_index/parent/blend), delete_layer, set_palette(colors), select(x,y,width,height), deselect, transform(layer,frame,x,y,width,height,mode=flip_horizontal|flip_vertical|rotate_cw|rotate_ccw). Root layer indices are resolved sequentially; reread state after structural changes. RGB only."""
+        """Atomic document edits. Target layers by layer_id UUID (nested) or root layer index. Kinds: create_layer/create_group, update_layer, delete_layer, duplicate_layer, merge_down, set_palette(colors), remap_colors(mapping), reduce_colors(colors), select/deselect/select_mask(rows x/dot)/move_selection(dx,dy), copy/paste/move/scale(target_width,target_height), transform(mode=flip_horizontal|flip_vertical|rotate_cw|rotate_ccw), flood_fill/replace_color, outline(color), shade(colors,direction), mirror(axis). Regions use x,y,width,height; frame starts at 1; respect_selection opt-in. Clipboard is private and rolled back on failure. RGB, grayscale and single-palette indexed supported; linked target cels rejected."""
         return await bridge.call(
-            "edit", {"operations": validate_edits(operations)}, sprite_id, expected_revision
+            "edit",
+            {"operations": validated(validate_edits, operations)},
+            sprite_id,
+            expected_revision,
         )
+
+    @mcp.tool(structured_output=True, annotations=read_only)
+    async def get_pixel_data(
+        sprite_id: int,
+        x: int,
+        y: int,
+        width: int,
+        height: int,
+        layer: int = 1,
+        frame: int = 1,
+        layer_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Read exact uncomposited cel RGBA rows, including native indexed/grayscale conversion. Canvas coordinates; max 262144 pixels."""
+        if (
+            type(width) is not int
+            or type(height) is not int
+            or width < 1
+            or height < 1
+            or width * height > 262144
+        ):
+            raise ToolError("INVALID_ARGUMENT: region pixel budget exceeded")
+        return await bridge.call(
+            "get_pixel_data",
+            {
+                "x": x,
+                "y": y,
+                "width": width,
+                "height": height,
+                "layer": layer,
+                "frame": frame,
+                "layer_id": layer_id,
+            },
+            sprite_id,
+        )
+
+    @mcp.tool(structured_output=True, annotations=read_only)
+    async def get_palette(sprite_id: int) -> dict[str, Any]:
+        """Read palette swatches and document transparent index."""
+        return await bridge.call("get_palette", {}, sprite_id)
+
+    @mcp.tool(structured_output=True, annotations=read_only)
+    async def extract_palette(sprite_id: int, max_colors: int = 32) -> dict[str, Any]:
+        """Most frequent stored cel colors across layers/frames (including hidden); deterministic frequency/hex sort. Max 1M sampled pixels; no mutation."""
+        if not 1 <= max_colors <= 256:
+            raise ToolError("INVALID_ARGUMENT: max_colors must be 1..256")
+        return await bridge.call("extract_palette", {"max_colors": max_colors}, sprite_id)
+
+    @mcp.tool(structured_output=True, annotations=read_only)
+    def generate_palette_ramp(start: str, end: str, steps: int = 4) -> dict[str, Any]:
+        """Generate an exact bounded RGBA ramp. Choose hue-shifted endpoints explicitly; does not modify the editor."""
+        return {"colors": validated(generate_palette, start, end, steps)}
 
     @mcp.tool(structured_output=True)
     async def undo(sprite_id: int, expected_revision: int) -> dict[str, Any]:

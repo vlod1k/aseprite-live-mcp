@@ -14,7 +14,14 @@ def main():
     destination = Path(os.environ["APPDATA"]) / "Aseprite" / "extensions" / "aseprite-live-mcp"
     destination.mkdir(parents=True, exist_ok=True)
     source = Path(__file__).resolve().parents[2] / "extension"
-    for name in ["main.lua", "operations.lua", "package.json"]:
+    for name in [
+        "main.lua",
+        "operations.lua",
+        "document.lua",
+        "advanced.lua",
+        "palette_ops.lua",
+        "package.json",
+    ]:
         shutil.copyfile(source / name, destination / name)
     # JSON string quoting is valid for these hex/forward-slashed Lua strings.
     (destination / "config.lua").write_text(
