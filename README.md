@@ -1,6 +1,6 @@
 # Aseprite Live MCP
 
-Локальный stdio MCP-сервер управляет открытым Aseprite через аутентифицированное Lua WebSocket-расширение. Реализованы Phase 1–4: live-редактирование, анимация, визуальная обратная связь и checkpoints. Проверки Phase 4 — в [docs/PHASE4.md](docs/PHASE4.md). Внутренней LLM и телеметрии нет.
+Локальный stdio MCP-сервер управляет открытым Aseprite через аутентифицированное Lua WebSocket-расширение. Реализованы Phase 1–5: live-редактирование, анимация, визуальная обратная связь, checkpoints и художественный skill с семью испытаниями. Результаты Phase 5 — в [docs/PHASE5.md](docs/PHASE5.md). Внутренней LLM и телеметрии нет.
 
 ## Установка
 
@@ -35,6 +35,14 @@ uv --cache-dir .uv-cache sync --locked
 | create/list/restore/compare_checkpoints | Версии, целостность, selection sidecar и восстановление новым документом |
 
 Сначала читать state. `sprite_id` — handle MCP-процесса и editor session, не нативный Sprite.id. Для изменения нужен `expected_revision`; новую revision берите из результата. После перезапуска клиента/редактора перечитайте state. State возвращает дерево `layers`, вложенные `children` и `layer_id` UUID. UUID адресует слой при переименовании и перестановке. Старый `layer` — индекс корневого слоя — сохранён; после структурных изменений перечитывайте индексы. Кадры с 1, координаты с 0, прямоугольники x/y/width/height.
+
+## Художественный skill и примеры (Phase 5)
+
+Skill: [skills/aseprite-pixel-art/SKILL.md](skills/aseprite-pixel-art/SKILL.md). Проектный AGENTS.md направляет художественные задачи к нему; глобальная установка не требуется для использования из этого проекта и отдельно не выполнялась. Craft/workflows/checklist/evidence вынесены в references. MCP остаётся детерминированным редактором; художественные решения принимает подключённый агент.
+
+Семь реальных испытаний: sword32, knight64, walk8, attack6, dungeon16tiles, ten items, fire8. У каждого сохранены черновик и **три содержательных прохода после просмотра фактических MCP изображений**, editable sources и экспорты. [Галерея и файлы](examples/phase5/iron-ember/README.md), [отчёт/метрики](docs/PHASE5.md), [журнал21 улучшения](docs/phase5-iterations.json). Всего344 настоящих MCP calls; JSON bytes и latencies измерены, model tokens unavailable. Никакого offline PNG renderer вместо MCP не использовалось.
+
+Итоговый knight/source.aseprite содержит15 кадров с idle/walk/attack tags. Unity bundle сохраняет64×64 и pivot(0.5,0.09375); engine import/playback не проверялись. Оценки читаемости/палитры/целостности — субъективные3–4/5 с основаниями и оставшимися недостатками. Phase6 perf/stability ещё не выполнялась.
 
 ## Визуальная обратная связь (Phase 4)
 
@@ -133,7 +141,7 @@ $env:PYTHONPATH = "$PWD\src"
 .venv\Scripts\ruff.exe format --check src tests scripts
 ```
 
-На машине с ограничением loopback sandbox сетевые тесты запускаются с разрешённым localhost. Тесты разделяют unit, настоящий WS peer, stdio MCP и настоящий Aseprite batch; batch не выдаётся за GUI. Последний полный прогон: 58 passed; Ruff clean.
+На машине с ограничением loopback sandbox сетевые тесты запускаются с разрешённым localhost. Тесты разделяют unit, настоящий WS peer, stdio MCP и настоящий Aseprite batch; batch не выдаётся за GUI. Последний полный прогон: 65 passed; Ruff clean.
 
 Отдельные GUI smoke tests создают собственные документы/файлы:
 

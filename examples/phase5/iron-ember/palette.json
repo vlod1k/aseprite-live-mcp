@@ -1,0 +1,29 @@
+{
+  "roles": {
+    "ink": "#171d32ff",
+    "shadow": "#35425eff",
+    "steel": "#7289a3ff",
+    "light": "#b8d5dfff",
+    "white": "#f5eedbff",
+    "wine": "#623242ff",
+    "red": "#a14b51ff",
+    "rose": "#de7a64ff",
+    "brown": "#714b3cff",
+    "goldshade": "#9b6039ff",
+    "gold": "#dfae62ff",
+    "paper": "#f1d9a0ff",
+    "green": "#52806aff",
+    "leaf": "#97b56cff",
+    "blue": "#4da6b1ff",
+    "stone": "#626878ff",
+    "stone_light": "#87909aff",
+    "mortar": "#343b4bff",
+    "orange": "#ed7139ff",
+    "flame": "#ffbf57ff",
+    "core": "#fff0a0ff",
+    "purple": "#8570a7ff",
+    "clear": "#00000000",
+    "ember": "#a83f2dff"
+  },
+  "actual_used_swatches": "See per-pass metrics.palette.frequent; native RGB palette defaults are not the used-color count."
+}

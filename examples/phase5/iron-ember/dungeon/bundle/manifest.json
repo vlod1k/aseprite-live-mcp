@@ -1,0 +1,25 @@
+{
+  "schema": "aseprite-live.animation.v1",
+  "width": 64,
+  "height": 64,
+  "coordinate_origin": "top_left",
+  "frames": [
+    {
+      "duration_ms": 100,
+      "frame": 1,
+      "linked_cels": [],
+      "file": "frame-001.png"
+    }
+  ],
+  "tags": [],
+  "playback": [
+    1
+  ],
+  "direction": "forward",
+  "gif_loops": 0,
+  "source_revision": 5,
+  "loop_range": {
+    "from_frame": 1,
+    "to_frame": 1
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "run": "iron-ember",
+  "method": "Primary agent inspected actual MCP previews after draft and each pass. Scores are subjective 1–5, not automated certification.",
+  "sword": {
+    "iterations": [
+      {"pass": 1, "observed": "The draft blade is a flat blue strip and the handle nearly disappears.", "change": "Separate a light blade plane from a cool dark edge; warm the grip.", "result": "The blade reads as two planes; grip stays dark but separates from the outline."},
+      {"pass": 2, "observed": "The guard is a flat yellow slash; steel has no internal direction.", "change": "Add a restrained fuller, a light guard edge and leather wrap bands.", "result": "Guard and grip have material hierarchy without blanket AA."},
+      {"pass": 3, "observed": "The lower blade is too dark and the pommel blends into the grip.", "change": "Shorten the dark emphasis with a steel edge, concentrate the tip glint and reshape the bright pommel cluster.", "result": "Focal contrast runs toward the tip; pommel is a separate gold mass."}
+    ],
+    "scores": {"readability": 4, "palette": 4, "coherence": 4},
+    "score_reason": "Recognizable diagonal weapon at32px with controlled metal/leather/gold separation; deliberately simple silhouette.",
+    "remaining": "The blade is narrow and grip detail is subtle at1×; this is a small inventory icon, not ornate hero art."
+  },
+  "knight": {
+    "iterations": [
+      {"pass": 1, "observed": "Helmet, breastplate and shield are flat blocks.", "change": "Add cool shadow planes, upper-left metal light and a split-value shield.", "result": "Head, torso and shield begin to read as separate volumes."},
+      {"pass": 2, "observed": "Face and equipment are anonymous; belt and torso merge.", "change": "Add nasal visor/eye slit, plume, shield heraldry and buckle.", "result": "A consistent red/gold identity and focal face appear."},
+      {"pass": 3, "observed": "Both legs have the same bright stripe; the chest resembles a flat apron.", "change": "Darken the rear shin, refine the breastplate plane and restrict sharp highlights to selected edges.", "result": "Leg depth and plate segmentation improve while the shared silhouette remains stable."}
+    ],
+    "scores": {"readability": 4, "palette": 4, "coherence": 3},
+    "score_reason": "Armor, shield and sword are readable; restrained common colors. Front-biased guarded pose is intentionally compact.",
+    "remaining": "The stance is squat; shoulders and shield attachment could be more natural, and some plate forms remain geometric."
+  },
+  "walk": {
+    "iterations": [
+      {"pass": 1, "observed": "The draft repeats the idle pose in all eight frames.", "change": "Draw separate leg strides and alternating swing-foot lifts across contact/down/pass/up phases.", "result": "Eight poses are actual articulated drawings rather than translated copies."},
+      {"pass": 2, "observed": "The torso is frozen over the leg cycle and materials lag the idle design.", "change": "Add a deliberate one-pixel body bob while preserving stance ground, and propagate the visor/heraldry/buckle.", "result": "Weight shift is clearer and equipment styling agrees with the knight."},
+      {"pass": 3, "observed": "Overlapping shins merge and uniform100ms timing feels mechanical.", "change": "Separate front/rear leg values, refine the front boot plane and use110/85/90/95ms half-cycle timing.", "result": "Crossing legs separate; contact receives more time while stance feet retain bottom edge58."}
+    ],
+    "scores": {"readability": 3, "palette": 4, "coherence": 3},
+    "score_reason": "Distinct frames and stable ground with explicit intentional bob; a guarded in-place march.",
+    "remaining": "Upper arms mostly hold guard instead of counter-swinging. World-motion foot sliding and engine playback were not tested. Temporal judgment used contact sheets and decoded GIF timings."
+  },
+  "attack": {
+    "iterations": [
+      {"pass": 1, "observed": "The draft has no anticipation or weapon travel.", "change": "Draw wind-up, raised preparation, lateral impact, follow-through and recovery sword/arm positions.", "result": "A clear weapon arc replaces duplicate idle frames."},
+      {"pass": 2, "observed": "The attack sits on a rigid torso and lacks the final character identity.", "change": "Compress the torso at impact and keep visor, plume, shield and belt design consistent.", "result": "Body involvement improves and the frames form one character state."},
+      {"pass": 3, "observed": "Wind-up blade crosses the helmet and equal timing weakens the impact.", "change": "Move the wind-up weapon behind the helmet, add a restrained impact arc and use100/160/80/60/90/180ms timing.", "result": "Face occlusion is repaired; anticipation/recovery hold longer than impact."}
+    ],
+    "scores": {"readability": 3, "palette": 4, "coherence": 3},
+    "score_reason": "Preparation/impact/recovery and shared pivot are clear in the frame strip, with a much shorter impact duration.",
+    "remaining": "Body rotation and weight transfer remain modest; the weapon partly hides behind the head during preparation. GIF is a repeated inspection preview, not one-shot engine behavior."
+  },
+  "dungeon": {
+    "iterations": [
+      {"pass": 1, "observed": "Draft floors and walls are blank rectangles with no masonry.", "change": "Introduce stone joints and top-left highlights, separating top planes from floor.", "result": "Tiles acquire a stone-block vocabulary."},
+      {"pass": 2, "observed": "All edge/corner tiles point the same way and floors repeat exactly.", "change": "Author north/south/east/west and four corner connectors; add bounded interior floor variants.", "result": "Corners and edge orientations can assemble into a room; floor borders remain compatible."},
+      {"pass": 3, "observed": "Identical bright dashes create a distracting repetitive pattern, while pillar and door are flat.", "change": "Quiet the floor highlights, vary their interior positions, facet the pillar and give the door plank/hardware detail.", "result": "A mixed3×3 floor is quieter than the exact repeat; room corners and props are visibly distinct."}
+    ],
+    "scores": {"readability": 3, "palette": 4, "coherence": 3},
+    "score_reason": "Compatible floor variant borders and a room built from the actual tiles; coherent cool stone and warm door.",
+    "remaining": "Masonry remains regular and repetition is visible in larger areas. More floor/edge variants and less mechanical wall joints would improve a production tileset. Native tilemap editing/import was not claimed."
+  },
+  "items": {
+    "iterations": [
+      {"pass": 1, "observed": "Draft objects are distinguishable but internally flat.", "change": "Add material-specific glass/metal/paper/gem/cloth planes under a shared upper-left light.", "result": "Surfaces separate without adding random texture."},
+      {"pass": 2, "observed": "Scroll/book are plain blocks, the herb is a mound, and several focal features are absent.", "change": "Add writing, clasp, faceted gem, key teeth, shield emblem and articulated leaves.", "result": "Ten item categories have more specific silhouettes and internal cues."},
+      {"pass": 3, "observed": "Small surfaces still need edge/curl/leaf separation rather than more overall brightness.", "change": "Refine scroll curls, coin bands, axe shadow, leather sole and the herb tie with selective edge accents.", "result": "Material cues are less generic while cell scale and outline/light remain shared."}
+    ],
+    "scores": {"readability": 4, "palette": 4, "coherence": 4},
+    "score_reason": "Ten different alpha silhouettes in equal20×20 cells and a shared role palette; labels are not needed for most categories.",
+    "remaining": "The herb reads as a generic bundle; the axe/key are thinner than the bottle and shield. Scale is consistent by cell, not identical occupied area."
+  },
+  "fire": {
+    "iterations": [
+      {"pass": 1, "observed": "The draft is a flat orange blob with moving tip only.", "change": "Add a connected amber inner mass.", "result": "The flame has inner/outer value structure."},
+      {"pass": 2, "observed": "Outer tongues still move together and the flame has no bright heat core.", "change": "Vary left/right tongues independently and add a breathing pale core.", "result": "Each frame changes its shape and internal mass rather than translating a whole image."},
+      {"pass": 3, "observed": "The base is a flat bright shelf and uniform timing lacks flicker.", "change": "Add asymmetric darker base clusters, a secondary inner tongue, two intentional spark events and80/70/80/90ms timing.", "result": "Base emission stays anchored while tongues/core/sparks vary; exact loop-join pixel delta is recorded."}
+    ],
+    "scores": {"readability": 4, "palette": 4, "coherence": 3},
+    "score_reason": "A compact four-color effect with eight distinct frames and a stable base; sparks are intentional disconnected pixels.",
+    "remaining": "The triangular tongues are stylized; loop smoothness is judged from adjacent frames and timing data, not certified real-time gameplay."
+  }
+}

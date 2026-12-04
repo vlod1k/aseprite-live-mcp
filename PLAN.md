@@ -67,6 +67,8 @@ Gate выполнен: 58 tests, два успешных GUI runs (финаль�
 
 ## Phase 5 — Artistic Skill и практические испытания
 
+Gate выполнен: семь native MCP workflows,344 calls,28 pass states,21 содержательная правка, tagged knight15frames и Unity manifest.65 tests, skill validation passed, независимое ревью без findings. Доказательства/честные оценки — `docs/PHASE5.md`, файлы — `examples/phase5/iron-ember`.
+
 1. Создать отдельный `skills/aseprite-pixel-art/SKILL.md`, применив skill-creator/writing-skills. Skill не включается целиком в tool descriptions.
 2. В SKILL.md: цикл brief→palette→silhouette→forms→light→preview→correction→export. Детали craft и workflows вынести в references, загружать по задаче.
 3. Покрыть композицию, силуэт, hue shifting, кластеры, AA/dithering, свет, перспективу, изометрию, пропорции, анимационные опоры и стиль. Антипаттерны из задания — отдельный checklist.
