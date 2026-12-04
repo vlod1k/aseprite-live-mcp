@@ -1,6 +1,6 @@
 # Aseprite Live MCP
 
-Локальный stdio MCP-сервер управляет открытым Aseprite через аутентифицированное Lua WebSocket-расширение. Реализованы Phase 1–3: live-редактирование, слои/палитры и анимация с экспортом. Проверки и ограничения Phase 3 — в [docs/PHASE3.md](docs/PHASE3.md). Внутренней LLM и телеметрии нет.
+Локальный stdio MCP-сервер управляет открытым Aseprite через аутентифицированное Lua WebSocket-расширение. Реализованы Phase 1–4: live-редактирование, анимация, визуальная обратная связь и checkpoints. Проверки Phase 4 — в [docs/PHASE4.md](docs/PHASE4.md). Внутренней LLM и телеметрии нет.
 
 ## Установка
 
@@ -8,14 +8,14 @@
 
 ```powershell
 uv --cache-dir .uv-cache sync --locked
-.\scripts\install.ps1 -Port 9895
+.\scripts\install.ps1 -Port 9896
 ```
 
 Команды выполняются из корня репозитория. Установщик копирует собственное расширение в `%APPDATA%\Aseprite\extensions\aseprite-live-mcp`, ограничивает ACL файлов с токеном текущим пользователем и регистрирует `aseprite_live` в Codex. После обновления расширения сохраните свою работу и перезапустите Aseprite. Для обнаружения новых инструментов откройте новый чат Codex.
 
-Текущая установка уже настроена на порт **9895**, workspace `.runtime/assets`. Python запускается клиентом по stdio, отдельный daemon не нужен. Редактор переподключается автоматически. Поддерживается один клиент и один редактор; не запускайте smoke script одновременно с клиентом на том же порту.
+Текущая установка уже настроена на порт **9896**, workspace `.runtime/assets`. Python запускается клиентом по stdio, отдельный daemon не нужен. Редактор переподключается автоматически. Поддерживается один клиент и один редактор; не запускайте smoke script одновременно с клиентом на том же порту.
 
-Другой workspace: `scripts/install.ps1 -Workspace 'C:\path\to\assets' -Port 9895`. Для других MCP-клиентов command — абсолютный путь `.venv\Scripts\python.exe`, args — `-m aseprite_mcp.server`; env: абсолютный `PYTHONPATH` до `src`, `ASEPRITE_MCP_ROOT` и `ASEPRITE_MCP_PORT`, совпадающие с расширением. Клиентские форматы JSON mcpServers и Codex TOML различаются.
+Другой workspace: `scripts/install.ps1 -Workspace 'C:\path\to\assets' -Port 9896`. Для других MCP-клиентов command — абсолютный путь `.venv\Scripts\python.exe`, args — `-m aseprite_mcp.server`; env: абсолютный `PYTHONPATH` до `src`, `ASEPRITE_MCP_ROOT` и `ASEPRITE_MCP_PORT`, совпадающие с расширением. Клиентские форматы JSON mcpServers и Codex TOML различаются.
 
 ## Инструменты и адресация
 
@@ -31,8 +31,30 @@ uv --cache-dir .uv-cache sync --locked
 | get_animation, edit_animation, set_active_frame | Кадры, миллисекунды, linked cels, теги и направления |
 | get_contact_sheet, compare_frames | Подписанный обзор и точная RGBA-разница кадров |
 | export_animation | Новая папка с PNG sequence / GIF / sheet / Unity bundle / native tileset |
+| analyze_sprite, detect_visual_issues | Наблюдаемые метрики и явно эвристические кандидаты дефектов |
+| create/list/restore/compare_checkpoints | Версии, целостность, selection sidecar и восстановление новым документом |
 
 Сначала читать state. `sprite_id` — handle MCP-процесса и editor session, не нативный Sprite.id. Для изменения нужен `expected_revision`; новую revision берите из результата. После перезапуска клиента/редактора перечитайте state. State возвращает дерево `layers`, вложенные `children` и `layer_id` UUID. UUID адресует слой при переименовании и перестановке. Старый `layer` — индекс корневого слоя — сохранён; после структурных изменений перечитывайте индексы. Кадры с 1, координаты с 0, прямоугольники x/y/width/height.
+
+## Визуальная обратная связь (Phase 4)
+
+`get_canvas_preview` сохраняет прежние frame/scale и добавляет layer_id (слой или группа), crop={x,y,width,height}, background=alpha/checker/contrast и optional expected_revision. Координаты crop — от верхнего левого угла холста. Изолированное превью сохраняет source visibility, blend modes и opacity; остальные ветви скрываются только на временной копии. Для копии действует консервативный лимит native image allocations 256MiB. Скрытый слой остаётся скрытым.
+
+PNG по path полностью совпадает с ImageContent, включая масштаб и подложку. Cache key включает session handle, revision, frame, layer_id, crop, background и scale. Изменения пикселей, палитры, visibility, selection, Undo/Redo меняют revision; выбор другого frame даёт другой ключ. response.cache_hit сообщает использование кэша. В `.visual-cache` удерживается до 32 собственных PNG / 64MiB, старые удаляются по времени использования; после restart ключи пересоздаются, файлы остаются доступны до retention. Старые `.previews` от contact sheet/Phase 3 в эту квоту не входят.
+
+`analyze_sprite` возвращает наблюдения: RGBA histogram (32 частых цвета), alpha coverage, threshold silhouette bbox/centroid/perimeter, 4-connected components и exact-RGBA clusters (64 крупнейших). Контраст считается между RGB top32 свотчей по sRGB luminance без alpha compositing; это не оценка доступности или художественного качества. Максимум 262144 анализируемых пикселя; используйте crop. Координаты результата локальны к crop; source.crop показывает смещение на холсте.
+
+`detect_visual_issues` возвращает **кандидаты**, а не подтверждённые ошибки: компоненты/цветовые кластеры по 1..2 пикселя и совпадающие ступенчатые границы соседних цветовых runs. Намеренные блики, текстуры, частицы и геометрия тоже могут попасть в список. До 128 кандидатов с bounds/координатами, caveat и low confidence; пропуски возможны. Инструмент ничего не исправляет автоматически.
+
+## Checkpoints и version diff
+
+`create_checkpoint(sprite_id,expected_revision)` записывает новый atomic bundle в `.checkpoints`: document.aseprite, preview.png захваченного кадра, selection.json с точной маской и metadata.json (schema, timestamp, source state/revision, frame/layer path, animation/palettes, SHA-256 файлов, сведения восстановления). Исходный документ сохраняет filename/modified/Undo. Если source не активен, frame/layer context явно помечен default_first_frame_layer (1-й кадр/1-й root layer).
+
+Retention глобальна для workspace: **8 checkpoints / 128MiB**, старые валидные bundles удаляются первыми; ответ содержит evicted IDs. Слишком большой новый checkpoint не вытесняет прежние. `list_checkpoints` работает после restart и показывает quota/recovery errors. Невалидные bundles сохраняются и блокируют создание новых до восстановления целостности; не удаляйте пользовательские assets ради очистки. Удаление выполняется только для проверенных собственных каталогов внутри `.checkpoints`, symlinks/junctions отвергаются.
+
+`restore_checkpoint(checkpoint_id)` проверяет hashes/schema/selection и открывает **новый несохранённый sprite**, восстанавливая маску и захваченный frame/layer context. История Undo не восстанавливается. Текущий пользовательский документ не заменяется и не закрывается. Только собственный промежуточный документ закрывается; при неизвестном исходе staging сохраняется для выяснения результата. Завершившиеся bridge errors очищают staging новых Phase 4 операций.
+
+`compare_checkpoints(a,b)` сравнивает PNG **захваченных кадров** и отдельные geometry/layers/animation/palettes/selection/context metadata. Возвращает ImageContent и change summary, включая номера сравниваемых кадров. Прочие кадры попиксельно не сравниваются; file_bytes_differ не считается доказательством видимого изменения. Размер union diff — до 1M пикселей.
 
 ## Анимация и экспорт (Phase 3)
 
@@ -111,20 +133,23 @@ $env:PYTHONPATH = "$PWD\src"
 .venv\Scripts\ruff.exe format --check src tests scripts
 ```
 
-На машине с ограничением loopback sandbox сетевые тесты запускаются с разрешённым localhost. Тесты разделяют unit, настоящий WS peer, stdio MCP и настоящий Aseprite batch; batch не выдаётся за GUI. Последний полный прогон: 37 passed; Ruff clean.
+На машине с ограничением loopback sandbox сетевые тесты запускаются с разрешённым localhost. Тесты разделяют unit, настоящий WS peer, stdio MCP и настоящий Aseprite batch; batch не выдаётся за GUI. Последний полный прогон: 58 passed; Ruff clean.
 
 Отдельные GUI smoke tests создают собственные документы/файлы:
 
 ```powershell
-$env:ASEPRITE_MCP_PORT = '9895'
+$env:ASEPRITE_MCP_PORT = '9896'
 .venv\Scripts\python.exe scripts\live_smoke.py
 .venv\Scripts\python.exe scripts\phase2_smoke.py
 .venv\Scripts\python.exe scripts\phase3_smoke.py
+.venv\Scripts\python.exe scripts\phase4_smoke.py
 ```
 
 Phase 2 GUI smoke выполнен на 28 MCP-вызовах: nested UUID layers, copy/paste/scale, masks, selected move, rectangular rotation, outline/shade, Undo/Redo с попиксельным readback, rollback ошибочного edit, indexed paste, palette reduction, preview и save. Изменение неактивного документа не переключило пользовательскую вкладку. Тестовые файлы — .runtime/assets, последнее превью — .runtime/phase2-preview.png.
 
 Phase 3 GUI smoke: 22 успешных MCP-вызова и две отрицательные проверки; восемь различных кадров, тег, длительности, выбранный preview, contact sheet/diff, GIF, PNG sequence, sheet, Unity manifest и save. Результат — .runtime/phase3-result.json, preview — .runtime/phase3-contact.png.
+
+Phase 4 GUI smoke: финальный run 42 calls (включая ожидание подключения), cache invalidation после frame/palette/visibility/Undo, isolated crop/contrast, метрики и явно эвристические кандидаты, captured-frame checkpoint diff и restore отдельным документом с точной selection mask. Результат — .runtime/phase4-result.json. Первоначальный timeout не был автоматически повторён; его причина не установлена, crash не подтвердился.
 
 ## Границы текущей версии
 
@@ -135,4 +160,4 @@ Phase 3 GUI smoke: 22 успешных MCP-вызова и две отрицат
 - Loopback и токен защищают от случайных клиентов; враждебный процесс того же пользователя/подмена сервера вне модели защиты.
 - Ручное удаление: codex mcp remove aseprite_live, затем убрать только своё расширение. Пользовательские assets не удалять.
 
-Архитектура: ARCHITECTURE.md, дорожная карта: PLAN.md, журналы: docs/PHASE1.md, docs/PHASE2.md и docs/PHASE3.md. Код написан заново; чужой код не включён.
+Архитектура: ARCHITECTURE.md, дорожная карта: PLAN.md, журналы: docs/PHASE1.md, docs/PHASE2.md, docs/PHASE3.md и docs/PHASE4.md. Код написан заново; чужой код не включён.

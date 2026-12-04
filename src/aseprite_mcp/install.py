@@ -21,6 +21,7 @@ def main():
         "advanced.lua",
         "palette_ops.lua",
         "animation.lua",
+        "visual.lua",
         "package.json",
     ]:
         shutil.copyfile(source / name, destination / name)

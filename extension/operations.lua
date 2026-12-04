@@ -73,6 +73,11 @@ local function describe(s)
 end
 local handlers = {}
 local animation=dofile(folder .. 'animation.lua')(H,describe)
+local visual=dofile(folder .. 'visual.lua')(H,describe,animation)
+handlers.visual_state=visual.state
+handlers.visual_preview=visual.preview
+handlers.checkpoint_snapshot=visual.checkpoint
+handlers.restore_checkpoint=visual.restore
 handlers.get_animation=function(a,s) return animation.get(s) end
 handlers.edit_animation=animation.edit
 handlers.animation_snapshot=animation.snapshot
@@ -275,7 +280,7 @@ function M.execute(op,args,target,revision)
   if target then
     s=sprite(target)
     if revision ~= nil and describe(s).revision ~= revision then fail('STATE_CONFLICT') end
-  elseif op~='ping' and op~='get_editor_state' and op~='create_sprite' and op~='open_sprite' then fail('TARGET_REQUIRED') end
+  elseif op~='ping' and op~='get_editor_state' and op~='create_sprite' and op~='open_sprite' and op~='restore_checkpoint' then fail('TARGET_REQUIRED') end
   if s and (op=='edit' or op=='draw' or op=='edit_animation' or op=='export_tileset') then
     local active=app.sprite
     app.sprite=s

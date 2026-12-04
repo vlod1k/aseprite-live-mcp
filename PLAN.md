@@ -56,6 +56,8 @@ Gate выполнен: 37 tests, реальный GUI smoke восьми кад�
 
 ## Phase 4 — Visual Intelligence
 
+Gate выполнен: 58 tests, два успешных GUI runs (финальный42 calls), независимое ревью и RED→GREEN recovery JSON-shape fix. Подробности и ограничения — `docs/PHASE4.md`.
+
 1. Crop/layer/group preview, alpha/checker/contrast background; persistent PNG fallback и cache invalidation.
 2. Analyze sprite/palette/silhouette/contrast, component/cluster metrics. Строго ограничивать image sizes и память.
 3. Detect stray pixels/banding как кандидаты с координатами; без автоматического уничтожения бликов и текстур.

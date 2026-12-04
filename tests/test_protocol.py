@@ -27,6 +27,12 @@ async def test_stdio_discovery_ping_and_rejected_grid(tmp_path):
             "get_contact_sheet",
             "compare_frames",
             "export_animation",
+            "analyze_sprite",
+            "detect_visual_issues",
+            "create_checkpoint",
+            "list_checkpoints",
+            "restore_checkpoint",
+            "compare_checkpoints",
         } <= {t.name for t in tools.tools}
         result = await client.call_tool("ping", {})
         assert result.structured_content["connected"] is False

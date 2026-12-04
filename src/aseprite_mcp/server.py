@@ -1,16 +1,13 @@
 """Standard MCP tools backed exclusively by the live editor bridge."""
 
-import base64
 import logging
 import uuid
 from contextlib import asynccontextmanager
-from io import BytesIO
 from typing import Any, Literal
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
-from mcp.types import CallToolResult, ImageContent, TextContent, ToolAnnotations
-from PIL import Image
+from mcp.types import ToolAnnotations
 
 from .animation_tools import register_animation
 from .bridge import Bridge
@@ -19,6 +16,7 @@ from .edits import Edit, validate_edits
 from .graphics import color, compile_grid, compile_operations, compile_texture
 from .palettes import generate_palette
 from .storage import Workspace
+from .visual_tools import register_visual
 
 
 def validated(function, *args):
@@ -196,37 +194,6 @@ def build_server():
             sprite_id, expected_revision, pixels, layer, frame, layer_id, respect_selection
         )
 
-    @mcp.tool(annotations=read_only)
-    async def get_canvas_preview(sprite_id: int, frame: int = 1, scale: int = 4) -> CallToolResult:
-        """Return the composited selected frame as MCP PNG plus persistent workspace PNG path."""
-        s = await state(sprite_id)
-        if not 1 <= scale <= 16 or max(s["width"], s["height"]) * scale > 2048:
-            raise ValueError("Preview size exceeds limit")
-        name = f".previews/{uuid.uuid4().hex}.png"
-        path = storage.resolve(name)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        meta = await bridge.call(
-            "preview", {"path": path.as_posix(), "frame": frame}, sprite_id, s["revision"]
-        )
-        with Image.open(path) as original:
-            original.load()
-            image = original.resize(
-                (original.width * scale, original.height * scale), Image.Resampling.NEAREST
-            )
-            buffer = BytesIO()
-            image.save(buffer, format="PNG")
-        data = buffer.getvalue()
-        if len(data) > 16 * 1024 * 1024:
-            raise ValueError("PNG size limit exceeded")
-        return CallToolResult(
-            content=[
-                TextContent(type="text", text=str(dict(meta, path=str(path)))),
-                ImageContent(
-                    type="image", data=base64.b64encode(data).decode(), mime_type="image/png"
-                ),
-            ]
-        )
-
     @mcp.tool(structured_output=True)
     async def save_sprite(sprite_id: int, expected_revision: int, path: str) -> dict[str, Any]:
         """Save a NEW .aseprite copy within workspace. Never overwrite. Does not mark live document clean."""
@@ -349,6 +316,7 @@ def build_server():
         return await bridge.call("redo", {}, sprite_id, expected_revision)
 
     register_animation(mcp, bridge, storage, read_only)
+    register_visual(mcp, bridge, storage, read_only)
     return mcp
 
 
