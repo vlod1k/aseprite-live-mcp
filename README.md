@@ -1,6 +1,6 @@
 # Aseprite Live MCP
 
-Локальный stdio MCP-сервер управляет открытым Aseprite через аутентифицированное Lua WebSocket-расширение. Реализованы Phase 1–5: live-редактирование, анимация, визуальная обратная связь, checkpoints и художественный skill с семью испытаниями. Результаты Phase 5 — в [docs/PHASE5.md](docs/PHASE5.md). Внутренней LLM и телеметрии нет.
+Локальный stdio MCP-сервер управляет открытым Aseprite через аутентифицированное Lua WebSocket-расширение. Реализованы Phase 1–6: live-редактирование, анимация, визуальная обратная связь, checkpoints и художественный skill с семью испытаниями. Результаты художественных испытаний — в [docs/PHASE5.md](docs/PHASE5.md), performance/recovery — в [docs/PHASE6.md](docs/PHASE6.md). Внутренней LLM и телеметрии нет.
 
 ## Установка
 
@@ -22,6 +22,7 @@ uv --cache-dir .uv-cache sync --locked
 | Инструменты | Назначение |
 | --- | --- |
 | ping, request_status, get_editor_state | Связь, восстановление ответа и текущее состояние |
+| get_staging_status, cleanup_staging | Квоты private staging и очистка только завершённых jobs |
 | create/open/set_active/close/save_sprite | Документы и сохранение новой копии |
 | draw_pixels, draw_grid, batch_draw, draw_texture | Компактное рисование и текстуры |
 | edit_sprite | Транзакционные операции со слоями, пикселями, палитрами и выделениями |
@@ -42,7 +43,7 @@ Skill: [skills/aseprite-pixel-art/SKILL.md](skills/aseprite-pixel-art/SKILL.md).
 
 Семь реальных испытаний: sword32, knight64, walk8, attack6, dungeon16tiles, ten items, fire8. У каждого сохранены черновик и **три содержательных прохода после просмотра фактических MCP изображений**, editable sources и экспорты. [Галерея и файлы](examples/phase5/iron-ember/README.md), [отчёт/метрики](docs/PHASE5.md), [журнал21 улучшения](docs/phase5-iterations.json). Всего344 настоящих MCP calls; JSON bytes и latencies измерены, model tokens unavailable. Никакого offline PNG renderer вместо MCP не использовалось.
 
-Итоговый knight/source.aseprite содержит15 кадров с idle/walk/attack tags. Unity bundle сохраняет64×64 и pivot(0.5,0.09375); engine import/playback не проверялись. Оценки читаемости/палитры/целостности — субъективные3–4/5 с основаниями и оставшимися недостатками. Phase6 perf/stability ещё не выполнялась.
+Итоговый knight/source.aseprite содержит15 кадров с idle/walk/attack tags. Unity bundle сохраняет64×64 и pivot(0.5,0.09375); engine import/playback не проверялись. Оценки читаемости/палитры/целостности — субъективные3–4/5 с основаниями и оставшимися недостатками. Phase6 perf/stability выполнена:91 tests,100 WS fake-editor cycles и10 native GUI cycles; детали и ограничения — docs/PHASE6.md.
 
 ## Визуальная обратная связь (Phase 4)
 
@@ -82,7 +83,7 @@ GIF имеет порог alpha=128, до 255 видимых цветов на �
 
 Tileset: поддержан один tileset, связанный с tilemap-слоем (возможны несколько слоёв того же tileset). Несколько разных связанных наборов, frame/tag options и превышение бюджета отклоняются. Native export подтверждён batch-тестом; GUI gate покрывает остальные четыре формата.
 
-Снимки и sheet ограничены 16M пикселей, кадры — 256, сравнение — 1M пикселей, contact scale — 1..8. При OUTCOME_UNKNOWN staging сохраняется для выяснения результата; автоматическая квота/очистка артефактов относится к последующим фазам.
+Снимки и sheet ограничены 16M пикселей, кадры — 256, сравнение — 1M пикселей, contact scale — 1..8. При OUTCOME_UNKNOWN staging сохраняется для выяснения результата; private staging имеет admission32 jobs/512MiB reserved-or-observed bytes; get_staging_status/cleanup_staging сохраняют unknown/foreign/legacy файлы. Это не общая квота всех экспортов и не OS hard quota.
 
 ## Рисование и цвета
 
@@ -132,6 +133,14 @@ save_sprite создаёт новую копию, не меняет filename/mod
 
 При OUTCOME_UNKNOWN не повторяйте рисунок: request_status получает ответ из bounded Lua cache без повторного исполнения. До разрешения неизвестного запроса новые мутации блокируются; чтение state доступно. Если кеш утратил ответ, статус остаётся неизвестным. Exactly-once между перезапусками не обещается.
 
+## Phase 6: performance и recovery
+
+Private bridge protocol2 требует обновлённых Python и Lua частей; публичные MCP-инструменты сохранены, добавлены staging status/cleanup. Расширение обновлено на прежнем9896; сохраните свою работу и перезапустите Aseprite, затем откройте новый чат Codex для нового tool list.
+
+На проверенной машине p95: ping32ms, state31ms, grid64 36ms, preview64 uncached58ms. Grid/RLE1024 — около1.5s, raw/rectangle batch —34–35s на16 отдельных256² вызовов/Undo steps. Raw/batch1024 имеют лишь один measured sample; это исследовательский замер. Полная16-case матрица с p50/p95/bytes/memory и ограничениями — [docs/PHASE6.md](docs/PHASE6.md). Total editor/Undo memory не ограничена256MiB.
+
+`STATE_CONFLICT` остаётся консервативным: перечитайте актуальный state перед новой командой. При `OUTCOME_UNKNOWN` повторять мутацию нельзя. Не удаляйте staging возможного writer; cleanup удаляет unknown job только при доказанном завершении из cache той же editor session. Cache miss/expiry/другая session сохраняют неопределённость. Новые native профили могут запросить разрешения loopback/файлов в GUI; timeout не подтверждает rollback.100 циклов проверены с stateful fake editor через реальный WS,10 — с настоящим GUI; это разные доказательства.
+
 ## Проверки
 
 ```powershell
@@ -141,7 +150,7 @@ $env:PYTHONPATH = "$PWD\src"
 .venv\Scripts\ruff.exe format --check src tests scripts
 ```
 
-На машине с ограничением loopback sandbox сетевые тесты запускаются с разрешённым localhost. Тесты разделяют unit, настоящий WS peer, stdio MCP и настоящий Aseprite batch; batch не выдаётся за GUI. Последний полный прогон: 65 passed; Ruff clean.
+На машине с ограничением loopback sandbox сетевые тесты запускаются с разрешённым localhost. Тесты разделяют unit, настоящий WS peer, stdio MCP и настоящий Aseprite batch; batch не выдаётся за GUI. Последний полный прогон:91 passed, skipped0; Ruff clean.
 
 Отдельные GUI smoke tests создают собственные документы/файлы:
 
@@ -164,7 +173,7 @@ Phase 4 GUI smoke: финальный run 42 calls (включая ожидан�
 - Холст 2048×2048; 512 primitives / 262144 развёрнутых пикселей; 128 document edits; 4 MiB WS JSON. Консервативный бюджет image/snapshot allocations на batch — 256 MiB.
 - Регионы/маски — 262144 пикселя; palette extract/reduce — 1M суммарных хранимых пикселей. Preview до 2048 по стороне, scale 1..16.
 - Редукция — ближайшая RGBA-палитра, shading — управляемая ramp. Художественные решения принимает агент.
-- Lua request cache — 256 ответов, без durable journal/TTL. Квота всех открытых документов, preview retention/cleanup, multi-client broker, uninstall/doctor и release packaging — последующие этапы.
+- Lua/Python response cache —256 результатов/16MiB/600s, без durable journal. Native queue64/4MiB input; JSON input depth32. До256 client streams/editor lifetime; retired client не возобновляется, при исчерпании нужен плановый restart редактора. Общая квота открытых документов/Undo, multi-client broker, uninstall/doctor и release packaging — последующие этапы.
 - Loopback и токен защищают от случайных клиентов; враждебный процесс того же пользователя/подмена сервера вне модели защиты.
 - Ручное удаление: codex mcp remove aseprite_live, затем убрать только своё расширение. Пользовательские assets не удалять.
 

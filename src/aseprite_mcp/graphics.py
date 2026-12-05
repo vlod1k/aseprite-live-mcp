@@ -55,7 +55,7 @@ def color(value: str) -> str:
     return value.lower()
 
 
-def compile_grid(rows: list[str], legend: dict[str, str], replace: bool) -> list[list]:
+def validate_grid(rows: list[str], legend: dict[str, str]) -> dict[str, str]:
     if not rows or not rows[0] or len(rows) * len(rows[0]) > MAX_PIXELS:
         raise ValueError("Grid empty or too large")
     if any(len(row) != len(rows[0]) for row in rows):
@@ -63,6 +63,37 @@ def compile_grid(rows: list[str], legend: dict[str, str], replace: bool) -> list
     if any(len(k) != 1 or k == "." for k in legend):
         raise ValueError("Legend keys must be single characters other than dot")
     palette = {k: color(v) for k, v in legend.items()}
+    for row in rows:
+        unknown = set(row) - palette.keys() - {"."}
+        if unknown:
+            raise ValueError(f"Unknown grid symbol: {next(iter(unknown))}")
+    return palette
+
+
+def compact_runs(operations: list[dict], width: int, height: int) -> list[dict]:
+    if not 1 <= width <= 2048 or not 1 <= height <= 2048:
+        raise ValueError("Canvas limit 2048")
+    if not 1 <= len(operations) <= 512:
+        raise ValueError("Batch must contain 1..512 operations")
+    result, count = [], 0
+    for raw in operations:
+        op = Operation.model_validate(raw)
+        if op.kind != "runs":
+            raise ValueError("Expected runs")
+        op.color = color(op.color)
+        for run in op.runs:
+            if len(run) != 3:
+                raise ValueError("Run must be [x,y,length]")
+            x, y, n = run
+            count += n
+            if n < 1 or x < 0 or y < 0 or x + n > width or y >= height or count > MAX_PIXELS:
+                raise ValueError("Run out of bounds or budget")
+        result.append(op.model_dump())
+    return result
+
+
+def compile_grid(rows: list[str], legend: dict[str, str], replace: bool) -> list[list]:
+    palette = validate_grid(rows, legend)
     result = []
     for y, row in enumerate(rows):
         for x, symbol in enumerate(row):

@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import tempfile
+from functools import cached_property
 from pathlib import Path
 
 
@@ -11,6 +12,12 @@ class Workspace:
     def __init__(self, root: Path):
         self.root = root.resolve()
         self.root.mkdir(parents=True, exist_ok=True)
+
+    @cached_property
+    def staging(self):
+        from .staging import Staging
+
+        return Staging(self)
 
     def resolve(self, name: str) -> Path:
         if not name or ":" in name or name.startswith(("\\", "/")):

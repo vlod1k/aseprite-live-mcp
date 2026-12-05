@@ -45,7 +45,7 @@ WS listener отклоняет неразрешённые Origin, огранич
 
 ## Контракт bridge и согласованность
 
-Каждый запрос: `protocol_version`, `session_id`, `request_id`, `operation`, `target`, `expected_revision`, `args`. Ответ: те же идентификаторы, `ok`, `result` либо `error{code,message,details}`, revision до/после и метрики. JSON, без Lua eval/load/execute и без строк произвольных команд Aseprite.
+Текущий private protocol2: `protocol`, `client_id`, `sequence`, `session_id`, `id`, `operation`, `target`, `revision`, `args`, `expires_at`. Ответ: `id`, `ok`, `result` либо строковый `error`; revision внутри document/result. JSON, без Lua eval/load/execute и строк произвольных команд Aseprite.
 
 Handshake объявляет версии Aseprite/API/bridge, session_id и capabilities. Несовместимый protocol major отклоняется. Target включает sprite ID сессии, layer handle и номер кадра. Названия слоёв не являются уникальными идентификаторами. После структурных изменений кадров возвращается обновлённое описание; Frame wrapper не хранится между запросами.
 
@@ -61,7 +61,7 @@ Timeout не означает откат: уже начавшийся Lua-выз
 
 Компактный `draw_grid`: массив строк + legend, точка — прозрачный пиксель; отдельный `transparent_mode=skip|replace` определяет пропуск или стирание. `draw_runs`: строки/отрезки RLE; `batch_draw`: discriminated union операций. Невалидная операция отклоняет весь batch, без молчаливого пропуска.
 
-Вся последовательность batch валидируется до изменения. Рисование идёт в detached Image-копии, учитывая cel.position; область cel расширяется при необходимости. Затем `cel.image = newImage` и позиция назначаются внутри одной `app.transaction(label, fn)`. Не менять исходный cel прямым drawPixel. Linked cels: по умолчанию отделить целевой cel, явный режим изменения всех связанных позже. Ошибка внутри transaction пробрасывается до rollback, pcall оборачивает transaction снаружи.
+Вся последовательность batch валидируется до изменения. Рисование идёт в detached Image-копии, учитывая cel.position; область cel расширяется при необходимости. Затем `cel.image = newImage` и позиция назначаются внутри одной `app.transaction(label, fn)`. Не менять исходный cel прямым drawPixel. Linked cels: текущая версия отклоняет пиксельное изменение до мутации; detach/edit-all режим не предоставляется. Ошибка внутри transaction пробрасывается до rollback, pcall оборачивает transaction снаружи.
 
 Одна транзакция относится к одному документу. Batch не включает open/close/save/export/undo, файловые действия и UI-dialog команды. Эти операции не имеют общей атомарности с пикселями. Preview и filesystem failure после успешного редактирования возвращают статус mutation отдельно, чтобы агент не повторил рисунок.
 
@@ -89,7 +89,7 @@ Timeout не означает откат: уже начавшийся Lua-выз
 
 ## Превью и технический анализ
 
-Lua рендерит явный кадр через `Image:drawSprite`. Получение отдельного слоя/группы проверяется на копии документа с нужной видимостью, чтобы не менять пользовательский документ. Файл пишет только в server-owned staging под разрешённым workspace; Python проверяет размер/PNG, читает и строит nearest-neighbor превью с alpha, checkerboard или контрастным фоном. При timeout путь не переиспользуется и не удаляется до подтверждения завершения/завершения сессии; уборка по TTL ограничена собственными файлами.
+Lua рендерит явный кадр через `Image:drawSprite`. Получение отдельного слоя/группы проверяется на копии документа с нужной видимостью, чтобы не менять пользовательский документ. Файл пишет только в server-owned staging под разрешённым workspace; Python проверяет размер/PNG, читает и строит nearest-neighbor превью с alpha, checkerboard или контрастным фоном. При timeout путь не переиспользуется и не удаляется без доказательства завершения writer. Конец другой editor session и TTL сами по себе такого доказательства не дают. Managed lease сохраняет исходные client/session/request; очистка cache-proven completed или finished jobs ограничена whitelist собственных файлов, без recursive traversal.
 
 Ответ: PNG ImageContent + короткие metadata, frame, revision, content hash, локальный путь. Кеш по session/revision/frame/render options; crop и layer также входят в ключ. Для анимации PNG contact sheet с номерами/временами и GIF файл. Не рассчитывать на анимированный ImageContent у всех клиентов.
 
@@ -136,3 +136,11 @@ examples/  docs/  benchmarks/
 ```
 
 Это проект структуры, каталоги с пустыми реализациями сейчас не создаются. Git init/commit, установка зависимостей и расширения выполняются после утверждения направления.
+
+## Проверенные ограничения Phase6
+
+Подробные measurements и gates — docs/PHASE6.md, benchmarks/phase6/performance.json. Queue64/4MiB wire input, max frame4MiB, input JSON depth32, response cache256/16MiB/600s; native busy guard и один автоматически переподключающийся WebSocket на plugin lifetime. До256 client IDs/editor session, retired IDs не открываются снова и tombstones не вытесняются. Durable exactly-once отсутствует.
+
+Компактные grid/RLE передаются без pixel-array expansion; общий mixed batch сохраняет compiler path.262144pixels/call,512operations/batch, native image estimates256MiB/request. Эти пределы не ограничивают суммарный RSS редактора/Undo или память Lua allocator.1024 benchmark явно использует16 tiles256² и16 Undo steps.
+
+Managed staging:32jobs/512MiB admission по max(reservation,observed bytes). Unknown/expired/previous-session writers, незавершённые local leases и foreign/linked content сохраняются. Это не hard disk quota и не очистка пользовательских/legacy exports.

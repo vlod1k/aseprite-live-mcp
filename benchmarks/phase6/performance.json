@@ -1,0 +1,1232 @@
+{
+  "date": "2026-12-05",
+  "machine": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.9 (main, Oct 21 2026, 17:48:58) [MSC v.1944 64 bit (AMD64)]",
+    "cpu": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "logical_cpus": 12,
+    "aseprite": "Aseprite 1.3.18.6-x64",
+    "samples": 1,
+    "port": 9908,
+    "editor_profile": "isolated ASEPRITE_USER_FOLDER",
+    "cpu_model": "AMD Ryzen 5 5600 6-Core Processor",
+    "physical_ram_bytes": 34234892288
+  },
+  "notes": [
+    "Native Aseprite GUI through standard MCP SDK stdio and authenticated WS; no batch fallback",
+    "Each1024 sample is16 explicit256x256 calls and16 Undo steps",
+    "Exploratory nearest-rank percentiles. 64 has20 measured samples; other sizes3 except raw/batch1024 has1. Single-sample p50/p95 are same observation, not reliability estimate",
+    "SDK tool JSON bytes, not exact network/framing/model token counts; model tokens unavailable",
+    "Memory is process RSS/private commit and cumulative peak with open documents/Undo retained, not a256MiB total-editor cap",
+    "All pre-normalization Phase6 measurements excluded: empty native JSON array bug made them invalid",
+    "Conservative STATE_CONFLICT aborts earlier fixtures; no mutation retried. Diagnostic full1M pixel readback unchanged despite image.version bump; production revision guards preserved"
+  ],
+  "matrix": [
+    {
+      "operation": "batch",
+      "size": 32,
+      "tile_size": 32,
+      "undo_steps_per_sample": 1,
+      "samples": 3,
+      "p50_ms": 52.455600000030245,
+      "p95_ms": 61.9858000000022,
+      "min_ms": 46.97139999962019,
+      "max_ms": 61.9858000000022,
+      "calls": 3,
+      "input_json_bytes": 531,
+      "output_json_bytes": 3228,
+      "server_memory": {
+        "rss_bytes": 80723968,
+        "cumulative_peak_rss_bytes": 80723968,
+        "private_commit_bytes": 64217088
+      },
+      "editor_memory": {
+        "rss_bytes": 103694336,
+        "cumulative_peak_rss_bytes": 103694336,
+        "private_commit_bytes": 56393728
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    },
+    {
+      "operation": "grid",
+      "size": 32,
+      "tile_size": 32,
+      "undo_steps_per_sample": 1,
+      "samples": 3,
+      "p50_ms": 23.11730000019452,
+      "p95_ms": 31.187000000045373,
+      "min_ms": 6.603700000141544,
+      "max_ms": 31.187000000045373,
+      "calls": 3,
+      "input_json_bytes": 3756,
+      "output_json_bytes": 3222,
+      "server_memory": {
+        "rss_bytes": 79515648,
+        "cumulative_peak_rss_bytes": 79515648,
+        "private_commit_bytes": 63512576
+      },
+      "editor_memory": {
+        "rss_bytes": 99745792,
+        "cumulative_peak_rss_bytes": 99745792,
+        "private_commit_bytes": 52264960
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    },
+    {
+      "operation": "raw",
+      "size": 32,
+      "tile_size": 32,
+      "undo_steps_per_sample": 1,
+      "samples": 3,
+      "p50_ms": 48.077700000249024,
+      "p95_ms": 57.456900000033784,
+      "min_ms": 46.00129999971614,
+      "max_ms": 57.456900000033784,
+      "calls": 3,
+      "input_json_bytes": 59814,
+      "output_json_bytes": 3228,
+      "server_memory": {
+        "rss_bytes": 80670720,
+        "cumulative_peak_rss_bytes": 80670720,
+        "private_commit_bytes": 64217088
+      },
+      "editor_memory": {
+        "rss_bytes": 103047168,
+        "cumulative_peak_rss_bytes": 103047168,
+        "private_commit_bytes": 55783424
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    },
+    {
+      "operation": "rle",
+      "size": 32,
+      "tile_size": 32,
+      "undo_steps_per_sample": 1,
+      "samples": 3,
+      "p50_ms": 45.770200000333716,
+      "p95_ms": 46.831199999815,
+      "min_ms": 33.03120000009585,
+      "max_ms": 46.831199999815,
+      "calls": 3,
+      "input_json_bytes": 1404,
+      "output_json_bytes": 3228,
+      "server_memory": {
+        "rss_bytes": 79552512,
+        "cumulative_peak_rss_bytes": 79552512,
+        "private_commit_bytes": 63512576
+      },
+      "editor_memory": {
+        "rss_bytes": 100098048,
+        "cumulative_peak_rss_bytes": 100098048,
+        "private_commit_bytes": 52609024
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    },
+    {
+      "operation": "batch",
+      "size": 64,
+      "tile_size": 64,
+      "undo_steps_per_sample": 1,
+      "samples": 20,
+      "p50_ms": 127.4359999997614,
+      "p95_ms": 145.20949999996446,
+      "min_ms": 114.19149999983347,
+      "max_ms": 157.84139999959734,
+      "calls": 20,
+      "input_json_bytes": 3551,
+      "output_json_bytes": 21544,
+      "server_memory": {
+        "rss_bytes": 83120128,
+        "cumulative_peak_rss_bytes": 84262912,
+        "private_commit_bytes": 67727360
+      },
+      "editor_memory": {
+        "rss_bytes": 140578816,
+        "cumulative_peak_rss_bytes": 153894912,
+        "private_commit_bytes": 95780864
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    },
+    {
+      "operation": "grid",
+      "size": 64,
+      "tile_size": 64,
+      "undo_steps_per_sample": 1,
+      "preflight_state_calls": 21,
+      "revision_refreshes": 0,
+      "samples": 20,
+      "p50_ms": 21.531599999889295,
+      "p95_ms": 36.282999999912136,
+      "min_ms": 19.69650000000911,
+      "max_ms": 37.33730000021751,
+      "calls": 20,
+      "input_json_bytes": 88431,
+      "output_json_bytes": 21544,
+      "server_memory": {
+        "rss_bytes": 79945728,
+        "cumulative_peak_rss_bytes": 79945728,
+        "private_commit_bytes": 63881216
+      },
+      "editor_memory": {
+        "rss_bytes": 99459072,
+        "cumulative_peak_rss_bytes": 99459072,
+        "private_commit_bytes": 59834368
+      },
+      "corner_readback": "passed",
+      "source_run": "preview-final"
+    },
+    {
+      "operation": "raw",
+      "size": 64,
+      "tile_size": 64,
+      "undo_steps_per_sample": 1,
+      "samples": 20,
+      "p50_ms": 129.3905000002269,
+      "p95_ms": 157.45010000000548,
+      "min_ms": 118.77940000022136,
+      "max_ms": 172.00180000008913,
+      "calls": 20,
+      "input_json_bytes": 1614771,
+      "output_json_bytes": 21544,
+      "server_memory": {
+        "rss_bytes": 82927616,
+        "cumulative_peak_rss_bytes": 84262912,
+        "private_commit_bytes": 67727360
+      },
+      "editor_memory": {
+        "rss_bytes": 126574592,
+        "cumulative_peak_rss_bytes": 133394432,
+        "private_commit_bytes": 80195584
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    },
+    {
+      "operation": "rle",
+      "size": 64,
+      "tile_size": 64,
+      "undo_steps_per_sample": 1,
+      "samples": 20,
+      "p50_ms": 41.76389999975072,
+      "p95_ms": 47.53789999995206,
+      "min_ms": 29.463299999861192,
+      "max_ms": 48.33050000024741,
+      "calls": 20,
+      "input_json_bytes": 15771,
+      "output_json_bytes": 21544,
+      "server_memory": {
+        "rss_bytes": 80736256,
+        "cumulative_peak_rss_bytes": 80736256,
+        "private_commit_bytes": 64217088
+      },
+      "editor_memory": {
+        "rss_bytes": 107757568,
+        "cumulative_peak_rss_bytes": 107757568,
+        "private_commit_bytes": 60592128
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    },
+    {
+      "operation": "batch",
+      "size": 256,
+      "tile_size": 256,
+      "undo_steps_per_sample": 1,
+      "samples": 3,
+      "p50_ms": 2175.735199999963,
+      "p95_ms": 2193.969400000242,
+      "min_ms": 2133.6798999996063,
+      "max_ms": 2193.969400000242,
+      "calls": 3,
+      "input_json_bytes": 534,
+      "output_json_bytes": 3240,
+      "server_memory": {
+        "rss_bytes": 102211584,
+        "cumulative_peak_rss_bytes": 134225920,
+        "private_commit_bytes": 85848064
+      },
+      "editor_memory": {
+        "rss_bytes": 179736576,
+        "cumulative_peak_rss_bytes": 242016256,
+        "private_commit_bytes": 136114176
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    },
+    {
+      "operation": "grid",
+      "size": 256,
+      "tile_size": 256,
+      "undo_steps_per_sample": 1,
+      "samples": 3,
+      "p50_ms": 79.58500000040658,
+      "p95_ms": 83.55710000023464,
+      "min_ms": 73.00420000001395,
+      "max_ms": 83.55710000023464,
+      "calls": 3,
+      "input_json_bytes": 199311,
+      "output_json_bytes": 3246,
+      "server_memory": {
+        "rss_bytes": 83206144,
+        "cumulative_peak_rss_bytes": 84262912,
+        "private_commit_bytes": 67727360
+      },
+      "editor_memory": {
+        "rss_bytes": 146071552,
+        "cumulative_peak_rss_bytes": 153894912,
+        "private_commit_bytes": 101576704
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    },
+    {
+      "operation": "raw",
+      "size": 256,
+      "tile_size": 256,
+      "undo_steps_per_sample": 1,
+      "samples": 3,
+      "p50_ms": 2131.2521999998353,
+      "p95_ms": 2187.6124999998865,
+      "min_ms": 2122.2932999999102,
+      "max_ms": 2187.6124999998865,
+      "calls": 3,
+      "input_json_bytes": 4156710,
+      "output_json_bytes": 3246,
+      "server_memory": {
+        "rss_bytes": 108728320,
+        "cumulative_peak_rss_bytes": 134225920,
+        "private_commit_bytes": 93097984
+      },
+      "editor_memory": {
+        "rss_bytes": 206290944,
+        "cumulative_peak_rss_bytes": 237797376,
+        "private_commit_bytes": 162832384
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    },
+    {
+      "operation": "rle",
+      "size": 256,
+      "tile_size": 256,
+      "undo_steps_per_sample": 1,
+      "samples": 3,
+      "p50_ms": 73.61790000004476,
+      "p95_ms": 91.75839999988966,
+      "min_ms": 66.47789999988163,
+      "max_ms": 91.75839999988966,
+      "calls": 3,
+      "input_json_bytes": 9360,
+      "output_json_bytes": 3246,
+      "server_memory": {
+        "rss_bytes": 83206144,
+        "cumulative_peak_rss_bytes": 84262912,
+        "private_commit_bytes": 67727360
+      },
+      "editor_memory": {
+        "rss_bytes": 148873216,
+        "cumulative_peak_rss_bytes": 153894912,
+        "private_commit_bytes": 104144896
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    },
+    {
+      "operation": "batch",
+      "size": 1024,
+      "tile_size": 256,
+      "undo_steps_per_sample": 16,
+      "preflight_state_calls": 32,
+      "revision_refreshes": 0,
+      "samples": 1,
+      "p50_ms": 34414.05500000155,
+      "p95_ms": 34414.05500000155,
+      "min_ms": 34414.05500000155,
+      "max_ms": 34414.05500000155,
+      "calls": 16,
+      "input_json_bytes": 2928,
+      "output_json_bytes": 17408,
+      "server_memory": {
+        "rss_bytes": 119959552,
+        "cumulative_peak_rss_bytes": 142553088,
+        "private_commit_bytes": 103473152
+      },
+      "editor_memory": {
+        "rss_bytes": 497213440,
+        "cumulative_peak_rss_bytes": 505896960,
+        "private_commit_bytes": 468176896
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-tail"
+    },
+    {
+      "operation": "grid",
+      "size": 1024,
+      "tile_size": 256,
+      "undo_steps_per_sample": 16,
+      "samples": 3,
+      "p50_ms": 1416.8579000006503,
+      "p95_ms": 1507.6948999994784,
+      "min_ms": 1380.7123999995383,
+      "max_ms": 1507.6948999994784,
+      "calls": 48,
+      "input_json_bytes": 3189168,
+      "output_json_bytes": 52224,
+      "server_memory": {
+        "rss_bytes": 102240256,
+        "cumulative_peak_rss_bytes": 134225920,
+        "private_commit_bytes": 85876736
+      },
+      "editor_memory": {
+        "rss_bytes": 438980608,
+        "cumulative_peak_rss_bytes": 745238528,
+        "private_commit_bytes": 399101952
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    },
+    {
+      "operation": "raw",
+      "size": 1024,
+      "tile_size": 256,
+      "undo_steps_per_sample": 16,
+      "preflight_state_calls": 32,
+      "revision_refreshes": 0,
+      "samples": 1,
+      "p50_ms": 35059.23379999967,
+      "p95_ms": 35059.23379999967,
+      "min_ms": 35059.23379999967,
+      "max_ms": 35059.23379999967,
+      "calls": 16,
+      "input_json_bytes": 22894128,
+      "output_json_bytes": 17408,
+      "server_memory": {
+        "rss_bytes": 116006912,
+        "cumulative_peak_rss_bytes": 142553088,
+        "private_commit_bytes": 99282944
+      },
+      "editor_memory": {
+        "rss_bytes": 357875712,
+        "cumulative_peak_rss_bytes": 375017472,
+        "private_commit_bytes": 332517376
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-tail"
+    },
+    {
+      "operation": "rle",
+      "size": 1024,
+      "tile_size": 256,
+      "undo_steps_per_sample": 16,
+      "samples": 3,
+      "p50_ms": 1543.4337000006053,
+      "p95_ms": 1561.9635999983075,
+      "min_ms": 1515.5484999995679,
+      "max_ms": 1561.9635999983075,
+      "calls": 48,
+      "input_json_bytes": 172488,
+      "output_json_bytes": 52224,
+      "server_memory": {
+        "rss_bytes": 102277120,
+        "cumulative_peak_rss_bytes": 134225920,
+        "private_commit_bytes": 85909504
+      },
+      "editor_memory": {
+        "rss_bytes": 765366272,
+        "cumulative_peak_rss_bytes": 769572864,
+        "private_commit_bytes": 728875008
+      },
+      "corner_readback": "passed",
+      "source_run": "optimized-final"
+    }
+  ],
+  "runs": [
+    {
+      "label": "optimized-final",
+      "rows": [
+        {
+          "operation": "ping",
+          "samples": 20,
+          "p50_ms": 15.804600000137725,
+          "p95_ms": 31.58690000009301,
+          "min_ms": 4.8944999998639105,
+          "max_ms": 32.097799999974086,
+          "calls": 20,
+          "input_json_bytes": 600,
+          "output_json_bytes": 15172,
+          "server_memory": {
+            "rss_bytes": 79400960,
+            "cumulative_peak_rss_bytes": 79400960,
+            "private_commit_bytes": 63512576
+          },
+          "editor_memory": {
+            "rss_bytes": 98910208,
+            "cumulative_peak_rss_bytes": 98910208,
+            "private_commit_bytes": 51548160
+          }
+        },
+        {
+          "operation": "get_editor_state",
+          "samples": 20,
+          "p50_ms": 15.482799999972485,
+          "p95_ms": 32.24080000018148,
+          "min_ms": 14.623800000208576,
+          "max_ms": 32.47440000041024,
+          "calls": 20,
+          "input_json_bytes": 840,
+          "output_json_bytes": 23520,
+          "server_memory": {
+            "rss_bytes": 79458304,
+            "cumulative_peak_rss_bytes": 79458304,
+            "private_commit_bytes": 63512576
+          },
+          "editor_memory": {
+            "rss_bytes": 99471360,
+            "cumulative_peak_rss_bytes": 99471360,
+            "private_commit_bytes": 52027392
+          }
+        },
+        {
+          "operation": "grid",
+          "size": 32,
+          "tile_size": 32,
+          "undo_steps_per_sample": 1,
+          "samples": 3,
+          "p50_ms": 23.11730000019452,
+          "p95_ms": 31.187000000045373,
+          "min_ms": 6.603700000141544,
+          "max_ms": 31.187000000045373,
+          "calls": 3,
+          "input_json_bytes": 3756,
+          "output_json_bytes": 3222,
+          "server_memory": {
+            "rss_bytes": 79515648,
+            "cumulative_peak_rss_bytes": 79515648,
+            "private_commit_bytes": 63512576
+          },
+          "editor_memory": {
+            "rss_bytes": 99745792,
+            "cumulative_peak_rss_bytes": 99745792,
+            "private_commit_bytes": 52264960
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "rle",
+          "size": 32,
+          "tile_size": 32,
+          "undo_steps_per_sample": 1,
+          "samples": 3,
+          "p50_ms": 45.770200000333716,
+          "p95_ms": 46.831199999815,
+          "min_ms": 33.03120000009585,
+          "max_ms": 46.831199999815,
+          "calls": 3,
+          "input_json_bytes": 1404,
+          "output_json_bytes": 3228,
+          "server_memory": {
+            "rss_bytes": 79552512,
+            "cumulative_peak_rss_bytes": 79552512,
+            "private_commit_bytes": 63512576
+          },
+          "editor_memory": {
+            "rss_bytes": 100098048,
+            "cumulative_peak_rss_bytes": 100098048,
+            "private_commit_bytes": 52609024
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "raw",
+          "size": 32,
+          "tile_size": 32,
+          "undo_steps_per_sample": 1,
+          "samples": 3,
+          "p50_ms": 48.077700000249024,
+          "p95_ms": 57.456900000033784,
+          "min_ms": 46.00129999971614,
+          "max_ms": 57.456900000033784,
+          "calls": 3,
+          "input_json_bytes": 59814,
+          "output_json_bytes": 3228,
+          "server_memory": {
+            "rss_bytes": 80670720,
+            "cumulative_peak_rss_bytes": 80670720,
+            "private_commit_bytes": 64217088
+          },
+          "editor_memory": {
+            "rss_bytes": 103047168,
+            "cumulative_peak_rss_bytes": 103047168,
+            "private_commit_bytes": 55783424
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "batch",
+          "size": 32,
+          "tile_size": 32,
+          "undo_steps_per_sample": 1,
+          "samples": 3,
+          "p50_ms": 52.455600000030245,
+          "p95_ms": 61.9858000000022,
+          "min_ms": 46.97139999962019,
+          "max_ms": 61.9858000000022,
+          "calls": 3,
+          "input_json_bytes": 531,
+          "output_json_bytes": 3228,
+          "server_memory": {
+            "rss_bytes": 80723968,
+            "cumulative_peak_rss_bytes": 80723968,
+            "private_commit_bytes": 64217088
+          },
+          "editor_memory": {
+            "rss_bytes": 103694336,
+            "cumulative_peak_rss_bytes": 103694336,
+            "private_commit_bytes": 56393728
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "grid",
+          "size": 64,
+          "tile_size": 64,
+          "undo_steps_per_sample": 1,
+          "samples": 20,
+          "p50_ms": 20.950100000391103,
+          "p95_ms": 30.875400000240916,
+          "min_ms": 8.52519999989454,
+          "max_ms": 31.081199999789533,
+          "calls": 20,
+          "input_json_bytes": 88431,
+          "output_json_bytes": 21544,
+          "server_memory": {
+            "rss_bytes": 80732160,
+            "cumulative_peak_rss_bytes": 80732160,
+            "private_commit_bytes": 64217088
+          },
+          "editor_memory": {
+            "rss_bytes": 104861696,
+            "cumulative_peak_rss_bytes": 104861696,
+            "private_commit_bytes": 57663488
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "rle",
+          "size": 64,
+          "tile_size": 64,
+          "undo_steps_per_sample": 1,
+          "samples": 20,
+          "p50_ms": 41.76389999975072,
+          "p95_ms": 47.53789999995206,
+          "min_ms": 29.463299999861192,
+          "max_ms": 48.33050000024741,
+          "calls": 20,
+          "input_json_bytes": 15771,
+          "output_json_bytes": 21544,
+          "server_memory": {
+            "rss_bytes": 80736256,
+            "cumulative_peak_rss_bytes": 80736256,
+            "private_commit_bytes": 64217088
+          },
+          "editor_memory": {
+            "rss_bytes": 107757568,
+            "cumulative_peak_rss_bytes": 107757568,
+            "private_commit_bytes": 60592128
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "raw",
+          "size": 64,
+          "tile_size": 64,
+          "undo_steps_per_sample": 1,
+          "samples": 20,
+          "p50_ms": 129.3905000002269,
+          "p95_ms": 157.45010000000548,
+          "min_ms": 118.77940000022136,
+          "max_ms": 172.00180000008913,
+          "calls": 20,
+          "input_json_bytes": 1614771,
+          "output_json_bytes": 21544,
+          "server_memory": {
+            "rss_bytes": 82927616,
+            "cumulative_peak_rss_bytes": 84262912,
+            "private_commit_bytes": 67727360
+          },
+          "editor_memory": {
+            "rss_bytes": 126574592,
+            "cumulative_peak_rss_bytes": 133394432,
+            "private_commit_bytes": 80195584
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "batch",
+          "size": 64,
+          "tile_size": 64,
+          "undo_steps_per_sample": 1,
+          "samples": 20,
+          "p50_ms": 127.4359999997614,
+          "p95_ms": 145.20949999996446,
+          "min_ms": 114.19149999983347,
+          "max_ms": 157.84139999959734,
+          "calls": 20,
+          "input_json_bytes": 3551,
+          "output_json_bytes": 21544,
+          "server_memory": {
+            "rss_bytes": 83120128,
+            "cumulative_peak_rss_bytes": 84262912,
+            "private_commit_bytes": 67727360
+          },
+          "editor_memory": {
+            "rss_bytes": 140578816,
+            "cumulative_peak_rss_bytes": 153894912,
+            "private_commit_bytes": 95780864
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "grid",
+          "size": 256,
+          "tile_size": 256,
+          "undo_steps_per_sample": 1,
+          "samples": 3,
+          "p50_ms": 79.58500000040658,
+          "p95_ms": 83.55710000023464,
+          "min_ms": 73.00420000001395,
+          "max_ms": 83.55710000023464,
+          "calls": 3,
+          "input_json_bytes": 199311,
+          "output_json_bytes": 3246,
+          "server_memory": {
+            "rss_bytes": 83206144,
+            "cumulative_peak_rss_bytes": 84262912,
+            "private_commit_bytes": 67727360
+          },
+          "editor_memory": {
+            "rss_bytes": 146071552,
+            "cumulative_peak_rss_bytes": 153894912,
+            "private_commit_bytes": 101576704
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "rle",
+          "size": 256,
+          "tile_size": 256,
+          "undo_steps_per_sample": 1,
+          "samples": 3,
+          "p50_ms": 73.61790000004476,
+          "p95_ms": 91.75839999988966,
+          "min_ms": 66.47789999988163,
+          "max_ms": 91.75839999988966,
+          "calls": 3,
+          "input_json_bytes": 9360,
+          "output_json_bytes": 3246,
+          "server_memory": {
+            "rss_bytes": 83206144,
+            "cumulative_peak_rss_bytes": 84262912,
+            "private_commit_bytes": 67727360
+          },
+          "editor_memory": {
+            "rss_bytes": 148873216,
+            "cumulative_peak_rss_bytes": 153894912,
+            "private_commit_bytes": 104144896
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "raw",
+          "size": 256,
+          "tile_size": 256,
+          "undo_steps_per_sample": 1,
+          "samples": 3,
+          "p50_ms": 2131.2521999998353,
+          "p95_ms": 2187.6124999998865,
+          "min_ms": 2122.2932999999102,
+          "max_ms": 2187.6124999998865,
+          "calls": 3,
+          "input_json_bytes": 4156710,
+          "output_json_bytes": 3246,
+          "server_memory": {
+            "rss_bytes": 108728320,
+            "cumulative_peak_rss_bytes": 134225920,
+            "private_commit_bytes": 93097984
+          },
+          "editor_memory": {
+            "rss_bytes": 206290944,
+            "cumulative_peak_rss_bytes": 237797376,
+            "private_commit_bytes": 162832384
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "batch",
+          "size": 256,
+          "tile_size": 256,
+          "undo_steps_per_sample": 1,
+          "samples": 3,
+          "p50_ms": 2175.735199999963,
+          "p95_ms": 2193.969400000242,
+          "min_ms": 2133.6798999996063,
+          "max_ms": 2193.969400000242,
+          "calls": 3,
+          "input_json_bytes": 534,
+          "output_json_bytes": 3240,
+          "server_memory": {
+            "rss_bytes": 102211584,
+            "cumulative_peak_rss_bytes": 134225920,
+            "private_commit_bytes": 85848064
+          },
+          "editor_memory": {
+            "rss_bytes": 179736576,
+            "cumulative_peak_rss_bytes": 242016256,
+            "private_commit_bytes": 136114176
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "grid",
+          "size": 1024,
+          "tile_size": 256,
+          "undo_steps_per_sample": 16,
+          "samples": 3,
+          "p50_ms": 1416.8579000006503,
+          "p95_ms": 1507.6948999994784,
+          "min_ms": 1380.7123999995383,
+          "max_ms": 1507.6948999994784,
+          "calls": 48,
+          "input_json_bytes": 3189168,
+          "output_json_bytes": 52224,
+          "server_memory": {
+            "rss_bytes": 102240256,
+            "cumulative_peak_rss_bytes": 134225920,
+            "private_commit_bytes": 85876736
+          },
+          "editor_memory": {
+            "rss_bytes": 438980608,
+            "cumulative_peak_rss_bytes": 745238528,
+            "private_commit_bytes": 399101952
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "rle",
+          "size": 1024,
+          "tile_size": 256,
+          "undo_steps_per_sample": 16,
+          "samples": 3,
+          "p50_ms": 1543.4337000006053,
+          "p95_ms": 1561.9635999983075,
+          "min_ms": 1515.5484999995679,
+          "max_ms": 1561.9635999983075,
+          "calls": 48,
+          "input_json_bytes": 172488,
+          "output_json_bytes": 52224,
+          "server_memory": {
+            "rss_bytes": 102277120,
+            "cumulative_peak_rss_bytes": 134225920,
+            "private_commit_bytes": 85909504
+          },
+          "editor_memory": {
+            "rss_bytes": 765366272,
+            "cumulative_peak_rss_bytes": 769572864,
+            "private_commit_bytes": 728875008
+          },
+          "corner_readback": "passed"
+        }
+      ],
+      "cold_startup": {
+        "samples": 3,
+        "p50_ms": 1576.2770000001183,
+        "p95_ms": 1777.228599999944,
+        "min_ms": 1455.247899999904,
+        "max_ms": 1777.228599999944
+      },
+      "config": {
+        "os": "Windows-11-10.0.26300-SP0",
+        "python": "3.14.9 (main, Oct 21 2026, 17:48:58) [MSC v.1944 64 bit (AMD64)]",
+        "cpu": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+        "logical_cpus": 12,
+        "aseprite": "Aseprite 1.3.18.6-x64",
+        "samples": 3,
+        "port": 9908,
+        "editor_profile": "isolated ASEPRITE_USER_FOLDER",
+        "configuration_source": "same machine; optimized-tail"
+      },
+      "definitions": {
+        "latency": "SDK command roundtrip; tiled sample sums draw calls; excludes argument preparation, auxiliary state preflight, warmup, invalidation draws, JSON byte accounting, memory sampling and permission setup",
+        "preflight": "Rows with preflight_state_calls read state before each NEW command, no rejected command resubmitted. Preflight counters include warmup; calls/bytes exclude warmup.",
+        "percentile": "nearest-rank; small samples are exploratory, not statistical certification",
+        "bytes": "serialized tool name/arguments + SDK result, excludes JSON-RPC envelope/framing",
+        "memory": "OS RSS/private commit, cumulative process peak (not per-operation peak)",
+        "cold": "new stdio server initialize to first connected ping, includes editor reconnect;3 starts"
+      }
+    },
+    {
+      "label": "optimized-tail",
+      "config": {
+        "os": "Windows-11-10.0.26300-SP0",
+        "python": "3.14.9 (main, Oct 21 2026, 17:48:58) [MSC v.1944 64 bit (AMD64)]",
+        "cpu": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+        "logical_cpus": 12,
+        "aseprite": "Aseprite 1.3.18.6-x64",
+        "samples": 1,
+        "port": 9908,
+        "editor_profile": "isolated ASEPRITE_USER_FOLDER"
+      },
+      "definitions": {
+        "latency": "SDK command roundtrip; tiled sample sums draw calls; excludes argument preparation, auxiliary state preflight, warmup, invalidation draws, JSON byte accounting, memory sampling and permission setup",
+        "preflight": "Rows with preflight_state_calls read state before each NEW command, no rejected command resubmitted. Preflight counters include warmup; calls/bytes exclude warmup.",
+        "percentile": "nearest-rank; small samples are exploratory, not statistical certification",
+        "bytes": "serialized tool name/arguments + SDK result, excludes JSON-RPC envelope/framing",
+        "memory": "OS RSS/private commit, cumulative process peak (not per-operation peak)",
+        "cold": "new stdio server initialize to first connected ping, includes editor reconnect;3 starts"
+      },
+      "cold_startup": {
+        "samples": 3,
+        "p50_ms": 1555.3389000001516,
+        "p95_ms": 1785.3727000001527,
+        "min_ms": 1468.4429000003547,
+        "max_ms": 1785.3727000001527
+      },
+      "rows": [
+        {
+          "operation": "ping",
+          "samples": 20,
+          "p50_ms": 15.647599999738304,
+          "p95_ms": 32.459300000027724,
+          "min_ms": 14.667900000404188,
+          "max_ms": 32.916799999838986,
+          "calls": 20,
+          "input_json_bytes": 600,
+          "output_json_bytes": 15172,
+          "server_memory": {
+            "rss_bytes": 79581184,
+            "cumulative_peak_rss_bytes": 79581184,
+            "private_commit_bytes": 63774720
+          },
+          "editor_memory": {
+            "rss_bytes": 96894976,
+            "cumulative_peak_rss_bytes": 96894976,
+            "private_commit_bytes": 63766528
+          }
+        },
+        {
+          "operation": "get_editor_state",
+          "samples": 20,
+          "p50_ms": 15.865200000007462,
+          "p95_ms": 31.86360000017885,
+          "min_ms": 14.612100000249484,
+          "max_ms": 32.31030000006285,
+          "calls": 20,
+          "input_json_bytes": 840,
+          "output_json_bytes": 23600,
+          "server_memory": {
+            "rss_bytes": 79605760,
+            "cumulative_peak_rss_bytes": 79605760,
+            "private_commit_bytes": 63774720
+          },
+          "editor_memory": {
+            "rss_bytes": 97644544,
+            "cumulative_peak_rss_bytes": 97644544,
+            "private_commit_bytes": 64479232
+          }
+        },
+        {
+          "operation": "raw",
+          "size": 1024,
+          "tile_size": 256,
+          "undo_steps_per_sample": 16,
+          "preflight_state_calls": 32,
+          "revision_refreshes": 0,
+          "samples": 1,
+          "p50_ms": 35059.23379999967,
+          "p95_ms": 35059.23379999967,
+          "min_ms": 35059.23379999967,
+          "max_ms": 35059.23379999967,
+          "calls": 16,
+          "input_json_bytes": 22894128,
+          "output_json_bytes": 17408,
+          "server_memory": {
+            "rss_bytes": 116006912,
+            "cumulative_peak_rss_bytes": 142553088,
+            "private_commit_bytes": 99282944
+          },
+          "editor_memory": {
+            "rss_bytes": 357875712,
+            "cumulative_peak_rss_bytes": 375017472,
+            "private_commit_bytes": 332517376
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "batch",
+          "size": 1024,
+          "tile_size": 256,
+          "undo_steps_per_sample": 16,
+          "preflight_state_calls": 32,
+          "revision_refreshes": 0,
+          "samples": 1,
+          "p50_ms": 34414.05500000155,
+          "p95_ms": 34414.05500000155,
+          "min_ms": 34414.05500000155,
+          "max_ms": 34414.05500000155,
+          "calls": 16,
+          "input_json_bytes": 2928,
+          "output_json_bytes": 17408,
+          "server_memory": {
+            "rss_bytes": 119959552,
+            "cumulative_peak_rss_bytes": 142553088,
+            "private_commit_bytes": 103473152
+          },
+          "editor_memory": {
+            "rss_bytes": 497213440,
+            "cumulative_peak_rss_bytes": 505896960,
+            "private_commit_bytes": 468176896
+          },
+          "corner_readback": "passed"
+        }
+      ]
+    },
+    {
+      "label": "preview-final",
+      "config": {
+        "os": "Windows-11-10.0.26300-SP0",
+        "python": "3.14.9 (main, Oct 21 2026, 17:48:58) [MSC v.1944 64 bit (AMD64)]",
+        "cpu": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+        "logical_cpus": 12,
+        "aseprite": "Aseprite 1.3.18.6-x64",
+        "samples": 3,
+        "port": 9908,
+        "editor_profile": "isolated ASEPRITE_USER_FOLDER"
+      },
+      "definitions": {
+        "latency": "SDK command roundtrip; tiled sample sums draw calls; excludes argument preparation, auxiliary state preflight, warmup, invalidation draws, JSON byte accounting, memory sampling and permission setup",
+        "preflight": "Rows with preflight_state_calls read state before each NEW command, no rejected command resubmitted. Preflight counters include warmup; calls/bytes exclude warmup.",
+        "percentile": "nearest-rank; small samples are exploratory, not statistical certification",
+        "bytes": "serialized tool name/arguments + SDK result, excludes JSON-RPC envelope/framing",
+        "memory": "OS RSS/private commit, cumulative process peak (not per-operation peak)",
+        "cold": "new stdio server initialize to first connected ping, includes editor reconnect;3 starts"
+      },
+      "cold_startup": {
+        "samples": 3,
+        "p50_ms": 1547.055999999884,
+        "p95_ms": 1550.8030000000872,
+        "min_ms": 1404.3779999997241,
+        "max_ms": 1550.8030000000872
+      },
+      "rows": [
+        {
+          "operation": "ping",
+          "samples": 20,
+          "p50_ms": 15.578099999856931,
+          "p95_ms": 32.2943999999552,
+          "min_ms": 9.599400000297464,
+          "max_ms": 32.42629999976998,
+          "calls": 20,
+          "input_json_bytes": 600,
+          "output_json_bytes": 15172,
+          "server_memory": {
+            "rss_bytes": 79773696,
+            "cumulative_peak_rss_bytes": 79773696,
+            "private_commit_bytes": 63807488
+          },
+          "editor_memory": {
+            "rss_bytes": 96956416,
+            "cumulative_peak_rss_bytes": 96993280,
+            "private_commit_bytes": 57225216
+          }
+        },
+        {
+          "operation": "get_editor_state",
+          "samples": 20,
+          "p50_ms": 15.720599999895057,
+          "p95_ms": 31.31889999986015,
+          "min_ms": 14.375900000231923,
+          "max_ms": 31.94359999997687,
+          "calls": 20,
+          "input_json_bytes": 840,
+          "output_json_bytes": 23600,
+          "server_memory": {
+            "rss_bytes": 79806464,
+            "cumulative_peak_rss_bytes": 79806464,
+            "private_commit_bytes": 63807488
+          },
+          "editor_memory": {
+            "rss_bytes": 97710080,
+            "cumulative_peak_rss_bytes": 97710080,
+            "private_commit_bytes": 57925632
+          }
+        },
+        {
+          "operation": "grid",
+          "size": 64,
+          "tile_size": 64,
+          "undo_steps_per_sample": 1,
+          "preflight_state_calls": 21,
+          "revision_refreshes": 0,
+          "samples": 20,
+          "p50_ms": 21.531599999889295,
+          "p95_ms": 36.282999999912136,
+          "min_ms": 19.69650000000911,
+          "max_ms": 37.33730000021751,
+          "calls": 20,
+          "input_json_bytes": 88431,
+          "output_json_bytes": 21544,
+          "server_memory": {
+            "rss_bytes": 79945728,
+            "cumulative_peak_rss_bytes": 79945728,
+            "private_commit_bytes": 63881216
+          },
+          "editor_memory": {
+            "rss_bytes": 99459072,
+            "cumulative_peak_rss_bytes": 99459072,
+            "private_commit_bytes": 59834368
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "preview64_uncached",
+          "samples": 20,
+          "p50_ms": 54.969400000118185,
+          "p95_ms": 58.06429999984175,
+          "min_ms": 51.52540000017325,
+          "max_ms": 89.17349999956059,
+          "calls": 20
+        },
+        {
+          "operation": "preview64_cached",
+          "samples": 20,
+          "p50_ms": 15.386000000034983,
+          "p95_ms": 31.70460000001185,
+          "min_ms": 9.637300000122195,
+          "max_ms": 33.40799999978117,
+          "calls": 20
+        }
+      ]
+    },
+    {
+      "label": "revision-observed",
+      "config": {
+        "os": "Windows-11-10.0.26300-SP0",
+        "python": "3.14.9 (main, Oct 21 2026, 17:48:58) [MSC v.1944 64 bit (AMD64)]",
+        "cpu": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+        "logical_cpus": 12,
+        "aseprite": "Aseprite 1.3.18.6-x64",
+        "samples": 3,
+        "port": 9904,
+        "editor_profile": "isolated ASEPRITE_USER_FOLDER"
+      },
+      "definitions": {
+        "latency": "SDK command roundtrip; tiled sample sums draw calls; excludes argument preparation, auxiliary state preflight, warmup, invalidation draws, JSON byte accounting, memory sampling and permission setup",
+        "preflight": "Rows with preflight_state_calls read state before each NEW command, no rejected command resubmitted. Preflight counters include warmup; calls/bytes exclude warmup.",
+        "percentile": "nearest-rank; small samples are exploratory, not statistical certification",
+        "bytes": "serialized tool name/arguments + SDK result, excludes JSON-RPC envelope/framing",
+        "memory": "OS RSS/private commit, cumulative process peak (not per-operation peak)",
+        "cold": "new stdio server initialize to first connected ping, includes editor reconnect;3 starts"
+      },
+      "cold_startup": {
+        "samples": 3,
+        "p50_ms": 2788.174899999831,
+        "p95_ms": 3375.129300000026,
+        "min_ms": 2683.5920000000897,
+        "max_ms": 3375.129300000026
+      },
+      "rows": [
+        {
+          "operation": "ping",
+          "samples": 20,
+          "p50_ms": 15.862700000070618,
+          "p95_ms": 32.523600000104125,
+          "min_ms": 14.870700000074066,
+          "max_ms": 33.14130000012483,
+          "calls": 20,
+          "input_json_bytes": 600,
+          "output_json_bytes": 15172,
+          "server_memory": {
+            "rss_bytes": 79552512,
+            "cumulative_peak_rss_bytes": 79552512,
+            "private_commit_bytes": 63856640
+          },
+          "editor_memory": {
+            "rss_bytes": 97083392,
+            "cumulative_peak_rss_bytes": 97603584,
+            "private_commit_bytes": 51486720
+          }
+        },
+        {
+          "operation": "get_editor_state",
+          "samples": 20,
+          "p50_ms": 16.061199999967357,
+          "p95_ms": 31.76500000017768,
+          "min_ms": 15.047999999978856,
+          "max_ms": 33.3439000000908,
+          "calls": 20,
+          "input_json_bytes": 840,
+          "output_json_bytes": 23600,
+          "server_memory": {
+            "rss_bytes": 79572992,
+            "cumulative_peak_rss_bytes": 79572992,
+            "private_commit_bytes": 63856640
+          },
+          "editor_memory": {
+            "rss_bytes": 97927168,
+            "cumulative_peak_rss_bytes": 97927168,
+            "private_commit_bytes": 52297728
+          }
+        },
+        {
+          "operation": "grid",
+          "size": 64,
+          "tile_size": 64,
+          "undo_steps_per_sample": 1,
+          "samples": 20,
+          "p50_ms": 118.79789999989043,
+          "p95_ms": 149.44409999998243,
+          "min_ms": 112.99720000010893,
+          "max_ms": 155.26779999981954,
+          "calls": 20,
+          "input_json_bytes": 88431,
+          "output_json_bytes": 21544,
+          "server_memory": {
+            "rss_bytes": 82599936,
+            "cumulative_peak_rss_bytes": 82599936,
+            "private_commit_bytes": 66162688
+          },
+          "editor_memory": {
+            "rss_bytes": 119513088,
+            "cumulative_peak_rss_bytes": 123437056,
+            "private_commit_bytes": 75546624
+          },
+          "corner_readback": "passed"
+        },
+        {
+          "operation": "preview64_uncached",
+          "samples": 20,
+          "p50_ms": 49.24380000011297,
+          "p95_ms": 57.64059999978599,
+          "min_ms": 42.411199999833116,
+          "max_ms": 2205.916600000137,
+          "calls": 20
+        },
+        {
+          "operation": "preview64_cached",
+          "samples": 20,
+          "p50_ms": 16.04259999999158,
+          "p95_ms": 31.720700000050783,
+          "min_ms": 10.052299999870229,
+          "max_ms": 31.74669999998514,
+          "calls": 20
+        }
+      ]
+    }
+  ],
+  "baseline_scope": "HEAD9a7e59a Python drawing tools plus corrected Phase6 bridge and native transport. Valid before/after comparison grid64; not a full preoptimization matrix."
+}

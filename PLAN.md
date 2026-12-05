@@ -93,6 +93,8 @@ Gate выполнен: семь native MCP workflows,344 calls,28 pass states,21
 
 ## Phase 6 — Optimization и устойчивость
 
+Функциональный gate выполнен:91 passed,100 reconnect cycles с stateful fake editor по реальному WS и10 native GUI cycles, editor restart/stale handles/unknown recovery,16-case performance matrix с pixel readback. Предварительные warm p95 цели достигнуты. Ограничения samples, неполной legacy baseline и консервативного image.version conflict явно сохранены в docs/PHASE6.md; это не Phase7 release readiness.
+
 1. Замерить grid/RLE/raw pixels и batch на 32/64/256/1024; warm/cold start отдельно. Предварительные цели: ping/state p95 <200 ms, 64×64 preview p95 <500 ms, один 64×64 grid p95 <1 s на этой машине. Это цели, не текущие результаты.
 2. Записать p50/p95, memory, bytes, calls; оптимизировать только измеренные узкие места. Установить проверенные лимиты из ARCHITECTURE.md.
 3. Испытать отключение до отправки, в очереди, после commit до ответа; delayed/duplicate replies, editor restart, сервер restart и expired request cache. Никакого повторного рисования при `OUTCOME_UNKNOWN`.

@@ -1,0 +1,97 @@
+[
+  {
+    "cycle": 1,
+    "layers": 2,
+    "elapsed_ms": 78.12649999959831,
+    "pending": 0,
+    "unresolved": 0
+  },
+  {
+    "cycle": 2,
+    "layers": 3,
+    "elapsed_ms": 77.27859999977227,
+    "pending": 0,
+    "unresolved": 0
+  },
+  {
+    "cycle": 3,
+    "layers": 4,
+    "elapsed_ms": 77.16700000037235,
+    "pending": 0,
+    "unresolved": 0
+  },
+  {
+    "cycle": 4,
+    "layers": 5,
+    "elapsed_ms": 79.07870000008188,
+    "pending": 0,
+    "unresolved": 0
+  },
+  {
+    "cycle": 5,
+    "layers": 6,
+    "elapsed_ms": 108.67740000003323,
+    "pending": 0,
+    "unresolved": 0
+  },
+  {
+    "cycle": 6,
+    "layers": 7,
+    "elapsed_ms": 92.48859999979686,
+    "pending": 0,
+    "unresolved": 0
+  },
+  {
+    "cycle": 7,
+    "layers": 8,
+    "elapsed_ms": 78.48409999996875,
+    "pending": 0,
+    "unresolved": 0
+  },
+  {
+    "cycle": 8,
+    "layers": 9,
+    "elapsed_ms": 76.9826999999168,
+    "pending": 0,
+    "unresolved": 0
+  },
+  {
+    "cycle": 9,
+    "layers": 10,
+    "elapsed_ms": 107.65429999992193,
+    "pending": 0,
+    "unresolved": 0
+  },
+  {
+    "cycle": 10,
+    "layers": 11,
+    "elapsed_ms": 93.70699999999488,
+    "pending": 0,
+    "unresolved": 0
+  },
+  {
+    "idle_revision_before": 11,
+    "idle_revision_after": 11
+  },
+  {
+    "stale_after_undo": "rejected",
+    "transport": {
+      "cache_bytes": 13874709,
+      "cached": 59,
+      "high_water": 36,
+      "opens": 16,
+      "pending": 0,
+      "socket_generations": 1,
+      "ttl_seconds": 600
+    }
+  },
+  {
+    "unknown_save_cleanup": "cache_proven_completed",
+    "remaining_jobs": 0
+  },
+  {
+    "editor_restart": "passed",
+    "old_handle": "rejected",
+    "old_unknown": "reported_historically_not_replayed"
+  }
+]

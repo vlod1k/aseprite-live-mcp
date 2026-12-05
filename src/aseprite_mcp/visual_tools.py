@@ -2,8 +2,6 @@
 
 import base64
 import json
-import shutil
-import uuid
 from io import BytesIO
 from typing import Any, Literal
 
@@ -11,7 +9,6 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import CallToolResult, ImageContent, TextContent
 from PIL import Image
 
-from .bridge import BridgeError
 from .checkpoints import Checkpoints
 from .feedback import analyze, detect, image_diff
 from .visual import PreviewRegion, VisualService
@@ -95,35 +92,28 @@ def register_visual(mcp, bridge, storage, read_only):
     @mcp.tool(structured_output=True)
     async def create_checkpoint(sprite_id: int, expected_revision: int) -> dict[str, Any]:
         """Capture .aseprite+frame PNG+selection sidecar+recovery metadata/hashes into an atomic new managed bundle. 8 checkpoints/128MiB global retention; oldest valid bundles evicted, IDs reported. Corrupt bundles preserved and block creation until recovery. Source unchanged. If source inactive, context defaults to frame1/root layer1 and is labelled. No Undo history saved. Selection <=262144 pixels; clone estimate <=256MiB."""
-        directory = storage.resolve(f".staging/checkpoint-{uuid.uuid4().hex}")
-        directory.mkdir(parents=True)
-        completed = False
         try:
-            try:
-                meta = await bridge.call(
+            with storage.staging.stage(bridge, "checkpoint") as job:
+                directory = job.directory
+                meta = await job.call(
                     "checkpoint_snapshot",
                     {"path": directory.as_posix()},
                     sprite_id,
                     expected_revision,
                 )
-                completed = True
-            except BridgeError as error:
-                completed = not str(error).startswith("OUTCOME_UNKNOWN")
-                raise
-            meta["selection"]["rows"] = meta["selection"].get("rows") or []
-            paths = {name: directory / name for name in ("document.aseprite", "preview.png")}
-            if sum(p.stat().st_size for p in paths.values()) > checkpoints.max_bytes:
-                raise ValueError("Checkpoint byte quota exceeded")
-            with Image.open(paths["preview.png"]) as image:
-                if image.width * image.height > 4194304:
-                    raise ValueError("Checkpoint preview size exceeded")
-                image.verify()
-            return checkpoints.publish({name: p.read_bytes() for name, p in paths.items()}, meta)
+                meta["selection"]["rows"] = meta["selection"].get("rows") or []
+                paths = {name: job.file(name) for name in ("document.aseprite", "preview.png")}
+                if sum(p.stat().st_size for p in paths.values()) > checkpoints.max_bytes:
+                    raise ValueError("Checkpoint byte quota exceeded")
+                with Image.open(paths["preview.png"]) as image:
+                    if image.width * image.height > 4194304:
+                        raise ValueError("Checkpoint preview size exceeded")
+                    image.verify()
+                return checkpoints.publish(
+                    {name: p.read_bytes() for name, p in paths.items()}, meta
+                )
         except ValueError as error:
             raise ToolError(str(error)) from None
-        finally:
-            if completed:
-                shutil.rmtree(directory)
 
     @mcp.tool(structured_output=True, annotations=read_only)
     def list_checkpoints() -> dict[str, Any]:
@@ -133,8 +123,6 @@ def register_visual(mcp, bridge, storage, read_only):
     @mcp.tool(structured_output=True)
     async def restore_checkpoint(checkpoint_id: str) -> dict[str, Any]:
         """Verify checkpoint hashes and restore as NEW unsaved sprite, including selection and captured frame/layer path. Never replace/close user's source. No original Undo history. Temporary staging preserved if outcome unknown."""
-        staging = None
-        completed = False
         try:
             files, meta = checkpoints.load(checkpoint_id)
             if (
@@ -145,11 +133,11 @@ def register_visual(mcp, bridge, storage, read_only):
                 or any(type(i) is not int or i < 1 for i in meta["active_layer_path"])
             ):
                 raise ValueError("Checkpoint integrity: invalid active context")
-            staging = storage.publish(
-                files["document.aseprite"], f".staging/restore-{uuid.uuid4().hex}.aseprite"
-            )
-            try:
-                result = await bridge.call(
+            with storage.staging.stage(bridge, "restore") as job:
+                staging = job.file("document.aseprite")
+                with staging.open("xb") as stream:
+                    stream.write(files["document.aseprite"])
+                result = await job.call(
                     "restore_checkpoint",
                     {
                         "path": staging.as_posix(),
@@ -158,16 +146,9 @@ def register_visual(mcp, bridge, storage, read_only):
                         "active_layer_path": meta["active_layer_path"],
                     },
                 )
-                completed = True
-            except BridgeError as error:
-                completed = not str(error).startswith("OUTCOME_UNKNOWN")
-                raise
-            return dict(result, checkpoint_id=checkpoint_id)
+                return dict(result, checkpoint_id=checkpoint_id)
         except (ValueError, OSError) as error:
             raise ToolError(str(error)) from None
-        finally:
-            if completed and staging:
-                staging.unlink(missing_ok=True)
 
     @mcp.tool(annotations=read_only)
     def compare_checkpoints(checkpoint_a: str, checkpoint_b: str) -> CallToolResult:

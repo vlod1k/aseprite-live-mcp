@@ -1,7 +1,6 @@
 """Standard MCP tools backed exclusively by the live editor bridge."""
 
 import logging
-import uuid
 from contextlib import asynccontextmanager
 from typing import Any, Literal
 
@@ -13,7 +12,7 @@ from .animation_tools import register_animation
 from .bridge import Bridge
 from .config import load_config
 from .edits import Edit, validate_edits
-from .graphics import color, compile_grid, compile_operations, compile_texture
+from .graphics import color, compact_runs, compile_operations, compile_texture, validate_grid
 from .palettes import generate_palette
 from .storage import Workspace
 from .visual_tools import register_visual
@@ -58,6 +57,16 @@ def build_server():
     async def request_status() -> dict[str, Any]:
         """Inspect unresolved and recent request results; never retry an unknown mutation."""
         return await bridge.refresh_status()
+
+    @mcp.tool(structured_output=True, annotations=read_only)
+    def get_staging_status() -> dict[str, Any]:
+        """Inspect private staging leases and admission quotas. Unknown writers and legacy files are preserved."""
+        return storage.staging.status()
+
+    @mcp.tool(structured_output=True)
+    async def cleanup_staging() -> dict[str, Any]:
+        """Remove only finished private jobs or writers proven completed by this editor's request cache. Unknown/expired/previous-session writes and foreign files are preserved."""
+        return await storage.staging.cleanup(bridge)
 
     @mcp.tool(structured_output=True, annotations=read_only)
     async def get_editor_state() -> dict[str, Any]:
@@ -166,15 +175,22 @@ def build_server():
         respect_selection: bool = False,
     ) -> dict[str, Any]:
         """Paint a symbol matrix in one Undo step. Dot skips pixels unless replace_transparent=true."""
-        pixels = validated(compile_grid, rows, legend, replace_transparent)
-        return await draw(
+        palette = validated(validate_grid, rows, legend)
+        return await bridge.call(
+            "draw_compact",
+            {
+                "rows": rows,
+                "legend": palette,
+                "x": x,
+                "y": y,
+                "replace_transparent": replace_transparent,
+                "layer": layer,
+                "frame": frame,
+                "layer_id": layer_id,
+                "respect_selection": respect_selection,
+            },
             sprite_id,
             expected_revision,
-            [[px + x, py + y, c] for px, py, c in pixels],
-            layer,
-            frame,
-            layer_id,
-            respect_selection,
         )
 
     @mcp.tool(structured_output=True)
@@ -189,6 +205,20 @@ def build_server():
     ) -> dict[str, Any]:
         """Atomic pixel/line/rectangle/ellipse/erase operations. Bounds are strict; colors #RRGGBBAA."""
         s = await state(sprite_id)
+        if operations and all(op.get("kind") == "runs" for op in operations):
+            runs = validated(compact_runs, operations, s["width"], s["height"])
+            return await bridge.call(
+                "draw_compact",
+                {
+                    "operations": runs,
+                    "layer": layer,
+                    "frame": frame,
+                    "layer_id": layer_id,
+                    "respect_selection": respect_selection,
+                },
+                sprite_id,
+                expected_revision,
+            )
         pixels = validated(compile_operations, operations, s["width"], s["height"])
         return await draw(
             sprite_id, expected_revision, pixels, layer, frame, layer_id, respect_selection
@@ -202,17 +232,15 @@ def build_server():
             raise ValueError("Save requires .aseprite or .ase")
         if target.exists():
             raise ToolError("FILE_EXISTS: refusing to overwrite an existing file")
-        name = f".staging/{uuid.uuid4().hex}.aseprite"
-        staging = storage.resolve(name)
-        staging.parent.mkdir(parents=True, exist_ok=True)
-        result = await bridge.call(
-            "save_copy", {"path": staging.as_posix()}, sprite_id, expected_revision
-        )
-        data = staging.read_bytes()
-        if len(data) < 128 or data[4:6] != b"\xe0\xa5":
-            raise ValueError("Invalid Aseprite output")
-        saved = storage.publish(data, path)
-        staging.unlink()
+        with storage.staging.stage(bridge, "save") as job:
+            staging = job.file("document.aseprite")
+            result = await job.call(
+                "save_copy", {"path": staging.as_posix()}, sprite_id, expected_revision
+            )
+            data = staging.read_bytes()
+            if len(data) < 128 or data[4:6] != b"\xe0\xa5":
+                raise ValueError("Invalid Aseprite output")
+            saved = storage.publish(data, path)
         return dict(result, path=str(saved))
 
     @mcp.tool(structured_output=True)

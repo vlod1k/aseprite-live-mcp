@@ -13,14 +13,14 @@ async def test_auth_request_disconnect_reconnect():
     async with bridge:
         url = f"ws://127.0.0.1:{bridge.port}"
         async with connect(url) as bad:
-            await bad.send(json.dumps({"token": "wrong", "protocol": 1}))
+            await bad.send(json.dumps({"token": "wrong", "protocol": 2}))
             with pytest.raises(ConnectionClosed):
                 await bad.recv()
         assert not bridge.connected
         for _ in range(2):
             async with connect(url, origin=url) as peer:
                 await peer.send(
-                    json.dumps({"token": "a" * 64, "protocol": 1, "session_id": "test"})
+                    json.dumps({"token": "a" * 64, "protocol": 2, "session_id": "test"})
                 )
                 assert json.loads(await peer.recv())["ok"]
                 task = asyncio.create_task(bridge.call("ping", {}))
@@ -49,7 +49,7 @@ async def test_editor_restart_invalidates_document_handles():
     async with bridge:
         url = f"ws://127.0.0.1:{bridge.port}"
         async with connect(url) as peer:
-            await peer.send(json.dumps({"token": "a" * 64, "protocol": 1, "session_id": "old"}))
+            await peer.send(json.dumps({"token": "a" * 64, "protocol": 2, "session_id": "old"}))
             await peer.recv()
             task = asyncio.create_task(bridge.call("create_sprite", {}))
             req = json.loads(await peer.recv())
@@ -59,7 +59,7 @@ async def test_editor_restart_invalidates_document_handles():
             handle = (await task)["id"]
         await asyncio.sleep(0.02)
         async with connect(url) as peer:
-            await peer.send(json.dumps({"token": "a" * 64, "protocol": 1, "session_id": "new"}))
+            await peer.send(json.dumps({"token": "a" * 64, "protocol": 2, "session_id": "new"}))
             await peer.recv()
             with pytest.raises(BridgeError, match="STALE_SESSION"):
                 await bridge.call("draw", {}, handle, 0)
@@ -70,7 +70,7 @@ async def test_disconnect_unknown_is_recovered_from_editor_cache():
     async with bridge:
         url = f"ws://127.0.0.1:{bridge.port}"
         async with connect(url) as peer:
-            await peer.send(json.dumps({"token": "a" * 64, "protocol": 1, "session_id": "same"}))
+            await peer.send(json.dumps({"token": "a" * 64, "protocol": 2, "session_id": "same"}))
             await peer.recv()
             task = asyncio.create_task(bridge.call("draw", {}))
             original = json.loads(await peer.recv())
@@ -79,7 +79,7 @@ async def test_disconnect_unknown_is_recovered_from_editor_cache():
                 await task
         assert original["id"] in bridge.request_status()["unresolved"]
         async with connect(url) as peer:
-            await peer.send(json.dumps({"token": "a" * 64, "protocol": 1, "session_id": "same"}))
+            await peer.send(json.dumps({"token": "a" * 64, "protocol": 2, "session_id": "same"}))
             await peer.recv()
             task = asyncio.create_task(bridge.refresh_status())
             request = json.loads(await peer.recv())

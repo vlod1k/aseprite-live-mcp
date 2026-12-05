@@ -72,6 +72,7 @@ local function describe(s)
           revision=old.n,frames=#s.frames,layers=layers,color_mode=tostring(s.colorMode)}
 end
 local handlers = {}
+handlers.draw_compact=dofile(folder .. 'compact.lua')(H,describe)
 local animation=dofile(folder .. 'animation.lua')(H,describe)
 local visual=dofile(folder .. 'visual.lua')(H,describe,animation)
 handlers.visual_state=visual.state
@@ -281,7 +282,7 @@ function M.execute(op,args,target,revision)
     s=sprite(target)
     if revision ~= nil and describe(s).revision ~= revision then fail('STATE_CONFLICT') end
   elseif op~='ping' and op~='get_editor_state' and op~='create_sprite' and op~='open_sprite' and op~='restore_checkpoint' then fail('TARGET_REQUIRED') end
-  if s and (op=='edit' or op=='draw' or op=='edit_animation' or op=='export_tileset') then
+  if s and (op=='edit' or op=='draw' or op=='draw_compact' or op=='edit_animation' or op=='export_tileset') then
     local active=app.sprite
     app.sprite=s
     H.spent=0

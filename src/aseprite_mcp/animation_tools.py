@@ -2,7 +2,6 @@
 
 import base64
 import json
-import shutil
 import uuid
 from typing import Any, Literal
 
@@ -41,23 +40,20 @@ def register_animation(mcp, bridge, storage, read_only):
         return await bridge.call("set_active_frame", {"frame": frame}, sprite_id, expected_revision)
 
     async def snapshot(sprite_id, revision, first=1, last=None):
-        staging = storage.resolve(f".staging/animation-{uuid.uuid4().hex}")
-        staging.mkdir(parents=True)
-        # If the bridge reports OUTCOME_UNKNOWN, keep its private directory: the
-        # editor might still be writing. Never race it by deleting the directory.
-        result = await bridge.call(
-            "animation_snapshot",
-            {"path": staging.as_posix(), "from_frame": first, "to_frame": last},
-            sprite_id,
-            revision,
-        )
-        try:
+        with storage.staging.stage(bridge, "animation") as job:
+            staging = job.directory
+            result = await job.call(
+                "animation_snapshot",
+                {"path": staging.as_posix(), "from_frame": first, "to_frame": last},
+                sprite_id,
+                revision,
+            )
             files = result["files"]
             if not isinstance(files, list) or not 1 <= len(files) <= 256:
                 raise ToolError("INVALID_SNAPSHOT")
             images = []
             for record in files:
-                path = staging / f"{record['frame']}.png"
+                path = job.file(f"{record['frame']}.png")
                 with Image.open(path) as image:
                     if image.size != (result["width"], result["height"]):
                         raise ToolError("INVALID_SNAPSHOT_SIZE")
@@ -66,8 +62,6 @@ def register_animation(mcp, bridge, storage, read_only):
             result["frames"] = [f for f in result["frames"] if f["frame"] in wanted]
             result["tags"] = result.get("tags") or []
             return images, result
-        finally:
-            shutil.rmtree(staging)
 
     def image_result(image, metadata):
         data = png(image)
@@ -147,12 +141,11 @@ def register_animation(mcp, bridge, storage, read_only):
         if format == "tileset":
             if tag is not None or from_frame != 1 or to_frame is not None:
                 raise ToolError("INVALID_ARGUMENT: tilesets do not accept frame ranges or tags")
-            staging = storage.resolve(f".staging/tileset-{uuid.uuid4().hex}")
-            staging.mkdir(parents=True)
-            await bridge.call(
-                "export_tileset", {"path": staging.as_posix()}, sprite_id, expected_revision
-            )
-            try:
+            with storage.staging.stage(bridge, "tileset") as job:
+                staging = job.directory
+                await job.call(
+                    "export_tileset", {"path": staging.as_posix()}, sprite_id, expected_revision
+                )
                 with Image.open(staging / "sheet.png") as image:
                     image.verify()
                 metadata = json.loads((staging / "aseprite.json").read_text(encoding="utf-8"))
@@ -160,8 +153,6 @@ def register_animation(mcp, bridge, storage, read_only):
                     name: (staging / name).read_bytes() for name in ("sheet.png", "aseprite.json")
                 }
                 destination = storage.publish_bundle(files, path)
-            finally:
-                shutil.rmtree(staging)
             return {"path": str(destination), "files": list(files), "metadata": metadata}
         if tag is not None:
             if from_frame != 1 or to_frame is not None:

@@ -8,7 +8,6 @@ from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
 
 from .animation import png
-from .bridge import BridgeError
 from .feedback import decorate
 
 
@@ -78,29 +77,19 @@ class VisualService:
             or region["width"] * region["height"] > pixel_limit
         ):
             raise ValueError("Invalid frame/crop or pixel budget exceeded")
-        path = self.storage.resolve(f".staging/visual-{uuid.uuid4().hex}.png")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        completed = False
-        try:
-            try:
-                result = await self.bridge.call(
-                    "visual_preview",
-                    {"path": path.as_posix(), "frame": frame, "layer_id": layer_id, "crop": region},
-                    sprite_id,
-                    doc["revision"],
-                )
-                completed = True
-            except BridgeError as error:
-                completed = not str(error).startswith("OUTCOME_UNKNOWN")
-                raise
+        with self.storage.staging.stage(self.bridge, "preview") as job:
+            path = job.file("preview.png")
+            result = await job.call(
+                "visual_preview",
+                {"path": path.as_posix(), "frame": frame, "layer_id": layer_id, "crop": region},
+                sprite_id,
+                doc["revision"],
+            )
             with Image.open(path) as source:
                 if source.size != (region["width"], region["height"]):
                     raise ValueError("Invalid snapshot dimensions")
                 image = source.convert("RGBA")
             return image, dict(result, crop=region), state
-        finally:
-            if completed:
-                path.unlink(missing_ok=True)
 
     async def preview(
         self,

@@ -9,8 +9,12 @@ async def test_cache_uses_revision_and_all_options_and_disk_matches(tmp_path):
     class Bridge:
         calls = 0
         revision = 1
+        client_id = "fixture"
+        session = "fixture"
 
-        async def call(self, op, args, target=None, revision=None):
+        async def call(self, op, args, target=None, revision=None, on_submit=None):
+            if on_submit:
+                on_submit("fixture-request")
             if op == "visual_state":
                 return {
                     "document": {"revision": self.revision, "width": 4, "height": 4, "frames": 2}
@@ -56,7 +60,12 @@ async def test_staging_cleanup_distinguishes_known_and_unknown_outcome(tmp_path,
     from aseprite_mcp.visual import VisualService
 
     class Bridge:
-        async def call(self, op, args, target=None, revision=None):
+        client_id = "fixture"
+        session = "fixture"
+
+        async def call(self, op, args, target=None, revision=None, on_submit=None):
+            if on_submit:
+                on_submit("fixture-request")
             if op == "visual_state":
                 return {"document": {"revision": 1, "width": 4, "height": 4, "frames": 1}}
             Path(args["path"]).write_bytes(b"pending")
@@ -65,4 +74,4 @@ async def test_staging_cleanup_distinguishes_known_and_unknown_outcome(tmp_path,
     service = VisualService(Bridge(), Workspace(tmp_path))
     with pytest.raises(BridgeError):
         await service.raw(1)
-    assert bool(list((tmp_path / ".staging").glob("visual-*.png"))) == retained
+    assert bool(list((tmp_path / ".staging/managed").glob("j-*/preview.png"))) == retained
