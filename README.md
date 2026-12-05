@@ -1,21 +1,35 @@
 # Aseprite Live MCP
 
-Локальный stdio MCP-сервер управляет открытым Aseprite через аутентифицированное Lua WebSocket-расширение. Реализованы Phase 1–6: live-редактирование, анимация, визуальная обратная связь, checkpoints и художественный skill с семью испытаниями. Результаты художественных испытаний — в [docs/PHASE5.md](docs/PHASE5.md), performance/recovery — в [docs/PHASE6.md](docs/PHASE6.md). Внутренней LLM и телеметрии нет.
+Локальный stdio MCP-сервер управляет открытым Aseprite через аутентифицированное Lua WebSocket-расширение. Реализованы live-редактирование, анимация, визуальная обратная связь, checkpoints и отдельный художественный skill. Phase7 добавляет self-contained пакет, installer, doctor и uninstall. Проверки релиза — [docs/PHASE7.md](docs/PHASE7.md), изменения — [release notes](docs/RELEASE_NOTES.md). Внутренней LLM и телеметрии нет. Собственный код — MIT; Aseprite не входит в поставку.
 
 ## Установка
 
-Проверено: Windows, Aseprite 1.3.18.6 / API 41, Python 3.14.9, MCP SDK 2.3.0. Нужны установленный Aseprite, Python 3.12+ и uv.
+Проверено: Windows, Aseprite 1.3.18.6 / API 41, Python 3.14.9, MCP SDK 2.3.0. Нужны законно установленный Aseprite, [uv](https://docs.astral.sh/uv/getting-started/installation/) и native Codex CLI в PATH (для регистрации). Python3.14.9 устанавливает uv. Python3.12+ заявлен, локально проверена3.14.9; hosted CI пока не запускался.
 
 ```powershell
-uv --cache-dir .uv-cache sync --locked
 .\scripts\install.ps1 -Port 9896
+.\scripts\doctor.ps1
+# С открытым Aseprite: handshake/state и PNG активного документа
+.\scripts\doctor.ps1 -Live -Preview -Timeout 30
+# Удалить только принадлежащие установке компоненты и runtime
+.\scripts\uninstall.ps1
 ```
 
-Команды выполняются из корня репозитория. Установщик копирует собственное расширение в `%APPDATA%\Aseprite\extensions\aseprite-live-mcp`, ограничивает ACL файлов с токеном текущим пользователем и регистрирует `aseprite_live` в Codex. После обновления расширения сохраните свою работу и перезапустите Aseprite. Для обнаружения новых инструментов откройте новый чат Codex.
+Команды выполняются из корня checkout или распакованного Windows zip. Zip использует вложенный wheel; checkout собирает его через uv. Runtime/manifest по умолчанию в `%LOCALAPPDATA%\aseprite-live-mcp`, assets в его `assets`, extension в `%APPDATA%\Aseprite\extensions\aseprite-live-mcp`, skill в `~/.agents/skills/aseprite-pixel-art`. Installer ограничивает ACL token/config текущим пользователем и регистрирует только `aseprite_live`. После установки сохраните свою работу и перезапустите Aseprite; запросы доступа разрешите в самом редакторе. Для обнаружения tools откройте новый чат Codex.
 
-Текущая установка уже настроена на порт **9896**, workspace `.runtime/assets`. Python запускается клиентом по stdio, отдельный daemon не нужен. Редактор переподключается автоматически. Поддерживается один клиент и один редактор; не запускайте smoke script одновременно с клиентом на том же порту.
+Python запускается клиентом по stdio, отдельный daemon не нужен. Поддерживается один клиент и один редактор; не запускайте smoke/doctor Live одновременно с клиентом на том же порту. Существующая checkout-установка предыдущих фаз использовала `.runtime/assets` и порт9896; installer откажется затирать не принадлежащий manifest target. Для неё сохраняйте прежние пути или используйте отдельный профиль. Не запускайте несколько install в одни каталоги одновременно.
 
-Другой workspace: `scripts/install.ps1 -Workspace 'C:\path\to\assets' -Port 9896`. Для других MCP-клиентов command — абсолютный путь `.venv\Scripts\python.exe`, args — `-m aseprite_mcp.server`; env: абсолютный `PYTHONPATH` до `src`, `ASEPRITE_MCP_ROOT` и `ASEPRITE_MCP_PORT`, совпадающие с расширением. Клиентские форматы JSON mcpServers и Codex TOML различаются.
+Пути/порт задаются `-Workspace 'C:\Art\Assets' -StateDirectory 'C:\Tools\AsepriteMCP' -AsepriteUserDirectory 'C:\Art\AsepriteProfile' -Port 9917`. Исполняемый файл: `-AsepriteExe 'C:\Program Files (x86)\Steam\steamapps\common\Aseprite\Aseprite.exe'`; без него используются registry/Steam libraryfolders. Custom profile должен использоваться и при запуске редактора: `$env:ASEPRITE_USER_FOLDER='C:\Art\AsepriteProfile'`. `-NoRegister` и `-NoSkill` подходят для первой установки; при переустановке нельзя молча отказаться от уже управляемых компонентов — сначала uninstall.
+
+Doctor без Live проверяет локальную конфигурацию/ресурсы/версии/доступ/CLI, не создаёт token и не меняет документы. GUI/PNG тогда not_run. Uninstall сохраняет assets, checkpoints, token в workspace и изменённые/посторонние файлы; partial требует проверки отчёта. Изменённый runtime автоматически не исполняется и не удаляется. uv cache/logs сохраняются. Не удаляйте assets ради исправления установки.
+
+Ошибки: `PORT_IN_USE` — освободите порт собственного клиента или выберите другой с переустановкой config; `UNMANAGED_INSTALL_DESTINATION`/`MODIFIED_OWNED_FILE` — проверьте существующие файлы/backup, автоматическая перезапись запрещена; `REGISTRATION_NOT_OWNED` — изменённая запись Codex сохранена; `No authenticated GUI handshake` — проверьте профиль, перезапуск Aseprite и его native prompt. `OUTCOME_UNKNOWN` не означает rollback и не разрешает повтор рисунка.
+
+Для другого MCP-клиента установите с `-NoRegister`, затем настройте stdio `command` на `<StateDirectory>\runtime\Scripts\python.exe`, `args` на `["-m","aseprite_mcp.server"]`, `env` на `ASEPRITE_MCP_ROOT=<Workspace>` и `ASEPRITE_MCP_PORT=9896`. Токен клиенту передавать не нужно. Ручная установка пакета в собственный venv: `uv pip install --python <python.exe> --require-hashes -r requirements.lock`, затем `uv pip install --python <python.exe> --no-deps <wheel>` и `<python.exe> -m aseprite_mcp.install install --workspace <assets> --profile <profile> --manifest <install.json> --no-register --no-skill`. Для удаления используйте тот же manifest; PowerShell управляет runtime только если он создан им.
+
+Локальная сборка: `scripts/build-release.ps1 -OutputDirectory dist/release-0.1.0`. Проверяйте SHA256SUMS перед передачей архива. Публичная публикация в GitHub/PyPI отдельно не выполняется.
+
+Клиентские форматы JSON mcpServers и Codex TOML различаются; используйте stdio command/args/env из install manifest и руководство конкретного клиента.
 
 ## Инструменты и адресация
 
@@ -39,7 +53,7 @@ uv --cache-dir .uv-cache sync --locked
 
 ## Художественный skill и примеры (Phase 5)
 
-Skill: [skills/aseprite-pixel-art/SKILL.md](skills/aseprite-pixel-art/SKILL.md). Проектный AGENTS.md направляет художественные задачи к нему; глобальная установка не требуется для использования из этого проекта и отдельно не выполнялась. Craft/workflows/checklist/evidence вынесены в references. MCP остаётся детерминированным редактором; художественные решения принимает подключённый агент.
+Skill: [skills/aseprite-pixel-art/SKILL.md](skills/aseprite-pixel-art/SKILL.md). Проектный AGENTS.md направляет художественные задачи к нему; installer также может установить bundled skill в отдельный каталог. Craft/workflows/checklist/evidence вынесены в references. MCP остаётся детерминированным редактором; художественные решения принимает подключённый агент. Релизный повтор knight workflow из установленного пакета — [examples/phase7/knight](examples/phase7/knight).
 
 Семь реальных испытаний: sword32, knight64, walk8, attack6, dungeon16tiles, ten items, fire8. У каждого сохранены черновик и **три содержательных прохода после просмотра фактических MCP изображений**, editable sources и экспорты. [Галерея и файлы](examples/phase5/iron-ember/README.md), [отчёт/метрики](docs/PHASE5.md), [журнал21 улучшения](docs/phase5-iterations.json). Всего344 настоящих MCP calls; JSON bytes и latencies измерены, model tokens unavailable. Никакого offline PNG renderer вместо MCP не использовалось.
 

@@ -1,0 +1,12 @@
+{
+  "id": "91c916f327c04d0ba106b7bfaec42458",
+  "completed": 3,
+  "asset_prefix": "phase7/91c916f327c04d0ba106b7bfaec42458",
+  "validation": {
+    "frames": 15,
+    "walk_distinct": 8,
+    "attack_distinct": 6,
+    "rects_pivots_timing": "passed",
+    "unity_import": "not_run"
+  }
+}

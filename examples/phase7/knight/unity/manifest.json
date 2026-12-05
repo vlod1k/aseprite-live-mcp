@@ -1,0 +1,375 @@
+{
+  "schema": "aseprite-live.animation.v1",
+  "width": 64,
+  "height": 64,
+  "coordinate_origin": "top_left",
+  "frames": [
+    {
+      "duration_ms": 100,
+      "frame": 1,
+      "linked_cels": [],
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 110,
+      "frame": 2,
+      "linked_cels": [],
+      "rect": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 85,
+      "frame": 3,
+      "linked_cels": [],
+      "rect": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 128,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 90,
+      "frame": 4,
+      "linked_cels": [],
+      "rect": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 192,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 95,
+      "frame": 5,
+      "linked_cels": [],
+      "rect": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 256,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 110,
+      "frame": 6,
+      "linked_cels": [],
+      "rect": {
+        "x": 0,
+        "y": 64,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 64,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 85,
+      "frame": 7,
+      "linked_cels": [],
+      "rect": {
+        "x": 64,
+        "y": 64,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 64,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 90,
+      "frame": 8,
+      "linked_cels": [],
+      "rect": {
+        "x": 128,
+        "y": 64,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 128,
+        "y": 64,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 95,
+      "frame": 9,
+      "linked_cels": [],
+      "rect": {
+        "x": 192,
+        "y": 64,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 192,
+        "y": 64,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 100,
+      "frame": 10,
+      "linked_cels": [],
+      "rect": {
+        "x": 256,
+        "y": 64,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 256,
+        "y": 64,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 160,
+      "frame": 11,
+      "linked_cels": [],
+      "rect": {
+        "x": 0,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 80,
+      "frame": 12,
+      "linked_cels": [],
+      "rect": {
+        "x": 64,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 60,
+      "frame": 13,
+      "linked_cels": [],
+      "rect": {
+        "x": 128,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 90,
+      "frame": 14,
+      "linked_cels": [],
+      "rect": {
+        "x": 192,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    },
+    {
+      "duration_ms": 180,
+      "frame": 15,
+      "linked_cels": [],
+      "rect": {
+        "x": 256,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      },
+      "unity_rect": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.09375
+      }
+    }
+  ],
+  "tags": [
+    {
+      "direction": "forward",
+      "from_frame": 1,
+      "name": "idle",
+      "repeats": 0,
+      "to_frame": 1
+    },
+    {
+      "direction": "forward",
+      "from_frame": 2,
+      "name": "walk",
+      "repeats": 0,
+      "to_frame": 9
+    },
+    {
+      "direction": "forward",
+      "from_frame": 10,
+      "name": "attack",
+      "repeats": 1,
+      "to_frame": 15
+    }
+  ],
+  "playback": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "direction": "forward",
+  "gif_loops": 0,
+  "source_revision": 31,
+  "loop_range": {
+    "from_frame": 1,
+    "to_frame": 15
+  },
+  "texture": "sheet.png",
+  "texture_width": 320,
+  "texture_height": 192,
+  "unity_coordinate_origin": "bottom_left",
+  "pivot_units": "normalized_bottom_left"
+}

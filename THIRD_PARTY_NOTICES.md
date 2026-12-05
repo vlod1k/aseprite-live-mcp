@@ -15,3 +15,10 @@ Aseprite is separate, licensed software. Neither its binary nor its source is
 included. The official Aseprite API documentation informed original integration
 code; native capabilities were checked with probes/tests. Aseprite ownership,
 trademarks and license remain with their respective holders.
+
+CI references (not vendored source): actions/checkout v6 commit
+`d23441a48e516b6c34aea4fa41551a30e30af803` and actions/setup-python v6 commit
+`ece7cb06caefa5fff74198d8649806c4678c61a1`, resolved from their official GitHub
+tag refs on5 December2026. Their upstream licenses apply to those separate
+actions. The workflow pins execution to these commits; hosted execution is a
+separate check from preparing the workflow.

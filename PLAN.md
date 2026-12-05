@@ -105,6 +105,8 @@ Gate выполнен: семь native MCP workflows,344 calls,28 pass states,21
 
 ## Phase 7 — Release
 
+Функциональный gate локального release candidate выполнен:117 tests, self-contained wheel/sdist/Windows zip, isolated clean install→GUI/PNG→knight15frames с тремя правками→fresh Codex CLI vision→uninstall/reinstall, сохранение assets/sentinel и независимое ревью после recovery fixes. Доказательства — docs/PHASE7.md. Hosted CI, Unity Editor import и desktop Codex restart не выполнялись; публичная публикация отдельно не разрешалась.
+
 1. PowerShell install: discovery через реестр, Steam libraryfolders и explicit override; Python через uv; зависимости из lock; package extension; конфигурация token/root; Codex registration. Проверять занятый порт и не менять чужой config целиком.
 2. Doctor: версии, GUI handshake, protocol compatibility, разрешения, путь workspace, проверка PNG; режим только чтения по умолчанию.
 3. Uninstall по install manifest: убрать только своё расширение/config entry и environment. Пользовательские assets/checkpoints не удалять по умолчанию.

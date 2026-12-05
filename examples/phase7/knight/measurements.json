@@ -1,0 +1,9 @@
+{
+  "calls": 158,
+  "model_tokens": "unavailable",
+  "elapsed_call_ms": 25481.06039998129,
+  "input_json_bytes": 243890,
+  "output_json_bytes": 318115,
+  "largest_input_json_bytes": 5082,
+  "byte_definition": "SDK JSON excluding JSON-RPC framing; not model tokens"
+}

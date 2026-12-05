@@ -1,0 +1,774 @@
+{
+  "classification": "observation",
+  "width": 64,
+  "height": 64,
+  "alpha_threshold": 1,
+  "alpha": {
+    "transparent": 2836,
+    "partial": 0,
+    "opaque": 1260
+  },
+  "silhouette": {
+    "pixels": 1260,
+    "coverage": 0.3076171875,
+    "bounds": [
+      13,
+      4,
+      53,
+      58
+    ],
+    "centroid": {
+      "x": 32.84920634920635,
+      "y": 34.27063492063492
+    },
+    "perimeter_4_edges": 242
+  },
+  "palette": {
+    "unique_rgba": 11,
+    "frequent": [
+      {
+        "color": "#171d32ff",
+        "pixels": 519
+      },
+      {
+        "color": "#35425eff",
+        "pixels": 170
+      },
+      {
+        "color": "#7289a3ff",
+        "pixels": 153
+      },
+      {
+        "color": "#b8d5dfff",
+        "pixels": 153
+      },
+      {
+        "color": "#a14b51ff",
+        "pixels": 75
+      },
+      {
+        "color": "#dfae62ff",
+        "pixels": 64
+      },
+      {
+        "color": "#714b3cff",
+        "pixels": 60
+      },
+      {
+        "color": "#623242ff",
+        "pixels": 46
+      },
+      {
+        "color": "#de7a64ff",
+        "pixels": 11
+      },
+      {
+        "color": "#9b6039ff",
+        "pixels": 5
+      },
+      {
+        "color": "#f5eedbff",
+        "pixels": 4
+      }
+    ],
+    "limit": 32,
+    "truncated": false
+  },
+  "components": {
+    "count": 1,
+    "largest": [
+      {
+        "pixels": 1260,
+        "bounds": [
+          13,
+          4,
+          53,
+          58
+        ]
+      }
+    ],
+    "largest_limit": 64
+  },
+  "clusters": {
+    "count": 83,
+    "largest": [
+      {
+        "pixels": 475,
+        "bounds": [
+          13,
+          9,
+          50,
+          58
+        ],
+        "color": "#171d32ff"
+      },
+      {
+        "pixels": 60,
+        "bounds": [
+          34,
+          29,
+          41,
+          41
+        ],
+        "color": "#35425eff"
+      },
+      {
+        "pixels": 43,
+        "bounds": [
+          43,
+          15,
+          51,
+          36
+        ],
+        "color": "#b8d5dfff"
+      },
+      {
+        "pixels": 41,
+        "bounds": [
+          28,
+          30,
+          33,
+          39
+        ],
+        "color": "#b8d5dfff"
+      },
+      {
+        "pixels": 38,
+        "bounds": [
+          46,
+          13,
+          53,
+          37
+        ],
+        "color": "#171d32ff"
+      },
+      {
+        "pixels": 35,
+        "bounds": [
+          28,
+          28,
+          37,
+          42
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 34,
+        "bounds": [
+          17,
+          34,
+          24,
+          44
+        ],
+        "color": "#dfae62ff"
+      },
+      {
+        "pixels": 33,
+        "bounds": [
+          27,
+          11,
+          35,
+          17
+        ],
+        "color": "#b8d5dfff"
+      },
+      {
+        "pixels": 26,
+        "bounds": [
+          31,
+          4,
+          38,
+          11
+        ],
+        "color": "#a14b51ff"
+      },
+      {
+        "pixels": 24,
+        "bounds": [
+          35,
+          21,
+          40,
+          27
+        ],
+        "color": "#35425eff"
+      },
+      {
+        "pixels": 23,
+        "bounds": [
+          32,
+          41,
+          40,
+          45
+        ],
+        "color": "#714b3cff"
+      },
+      {
+        "pixels": 21,
+        "bounds": [
+          33,
+          53,
+          40,
+          56
+        ],
+        "color": "#35425eff"
+      },
+      {
+        "pixels": 21,
+        "bounds": [
+          42,
+          36,
+          47,
+          41
+        ],
+        "color": "#714b3cff"
+      },
+      {
+        "pixels": 19,
+        "bounds": [
+          20,
+          31,
+          25,
+          38
+        ],
+        "color": "#623242ff"
+      },
+      {
+        "pixels": 19,
+        "bounds": [
+          34,
+          13,
+          40,
+          18
+        ],
+        "color": "#35425eff"
+      },
+      {
+        "pixels": 17,
+        "bounds": [
+          37,
+          45,
+          40,
+          52
+        ],
+        "color": "#35425eff"
+      },
+      {
+        "pixels": 17,
+        "bounds": [
+          28,
+          45,
+          31,
+          52
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 17,
+        "bounds": [
+          16,
+          38,
+          20,
+          46
+        ],
+        "color": "#a14b51ff"
+      },
+      {
+        "pixels": 16,
+        "bounds": [
+          26,
+          41,
+          31,
+          45
+        ],
+        "color": "#714b3cff"
+      },
+      {
+        "pixels": 15,
+        "bounds": [
+          24,
+          53,
+          31,
+          56
+        ],
+        "color": "#35425eff"
+      },
+      {
+        "pixels": 15,
+        "bounds": [
+          27,
+          21,
+          32,
+          25
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 14,
+        "bounds": [
+          20,
+          38,
+          24,
+          46
+        ],
+        "color": "#623242ff"
+      },
+      {
+        "pixels": 14,
+        "bounds": [
+          32,
+          18,
+          34,
+          25
+        ],
+        "color": "#b8d5dfff"
+      },
+      {
+        "pixels": 14,
+        "bounds": [
+          26,
+          15,
+          35,
+          20
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 11,
+        "bounds": [
+          17,
+          32,
+          20,
+          37
+        ],
+        "color": "#a14b51ff"
+      },
+      {
+        "pixels": 11,
+        "bounds": [
+          39,
+          28,
+          43,
+          31
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 10,
+        "bounds": [
+          34,
+          45,
+          36,
+          52
+        ],
+        "color": "#35425eff"
+      },
+      {
+        "pixels": 10,
+        "bounds": [
+          25,
+          45,
+          27,
+          52
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 10,
+        "bounds": [
+          31,
+          42,
+          35,
+          45
+        ],
+        "color": "#dfae62ff"
+      },
+      {
+        "pixels": 10,
+        "bounds": [
+          42,
+          41,
+          44,
+          48
+        ],
+        "color": "#623242ff"
+      },
+      {
+        "pixels": 10,
+        "bounds": [
+          35,
+          12,
+          40,
+          16
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 8,
+        "bounds": [
+          16,
+          33,
+          17,
+          41
+        ],
+        "color": "#de7a64ff"
+      },
+      {
+        "pixels": 8,
+        "bounds": [
+          32,
+          21,
+          35,
+          27
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 7,
+        "bounds": [
+          36,
+          45,
+          37,
+          52
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 7,
+        "bounds": [
+          27,
+          45,
+          28,
+          52
+        ],
+        "color": "#b8d5dfff"
+      },
+      {
+        "pixels": 6,
+        "bounds": [
+          25,
+          53,
+          31,
+          54
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 5,
+        "bounds": [
+          24,
+          38,
+          25,
+          43
+        ],
+        "color": "#a14b51ff"
+      },
+      {
+        "pixels": 5,
+        "bounds": [
+          27,
+          37,
+          28,
+          42
+        ],
+        "color": "#b8d5dfff"
+      },
+      {
+        "pixels": 5,
+        "bounds": [
+          15,
+          32,
+          16,
+          37
+        ],
+        "color": "#a14b51ff"
+      },
+      {
+        "pixels": 4,
+        "bounds": [
+          23,
+          32,
+          26,
+          34
+        ],
+        "color": "#a14b51ff"
+      },
+      {
+        "pixels": 4,
+        "bounds": [
+          27,
+          30,
+          28,
+          34
+        ],
+        "color": "#f5eedbff"
+      },
+      {
+        "pixels": 4,
+        "bounds": [
+          40,
+          16,
+          41,
+          20
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 4,
+        "bounds": [
+          32,
+          11,
+          35,
+          13
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 3,
+        "bounds": [
+          25,
+          34,
+          26,
+          37
+        ],
+        "color": "#b8d5dfff"
+      },
+      {
+        "pixels": 3,
+        "bounds": [
+          29,
+          29,
+          32,
+          30
+        ],
+        "color": "#dfae62ff"
+      },
+      {
+        "pixels": 3,
+        "bounds": [
+          23,
+          29,
+          26,
+          30
+        ],
+        "color": "#b8d5dfff"
+      },
+      {
+        "pixels": 3,
+        "bounds": [
+          36,
+          28,
+          39,
+          29
+        ],
+        "color": "#9b6039ff"
+      },
+      {
+        "pixels": 3,
+        "bounds": [
+          23,
+          28,
+          26,
+          29
+        ],
+        "color": "#7289a3ff"
+      },
+      {
+        "pixels": 3,
+        "bounds": [
+          28,
+          23,
+          31,
+          24
+        ],
+        "color": "#35425eff"
+      },
+      {
+        "pixels": 3,
+        "bounds": [
+          35,
+          19,
+          38,
+          20
+        ],
+        "color": "#dfae62ff"
+      },
+      {
+        "pixels": 3,
+        "bounds": [
+          28,
+          19,
+          31,
+          20
+        ],
+        "color": "#dfae62ff"
+      },
+      {
+        "pixels": 3,
+        "bounds": [
+          31,
+          5,
+          34,
+          6
+        ],
+        "color": "#de7a64ff"
+      },
+      {
+        "pixels": 2,
+        "bounds": [
+          32,
+          43,
+          34,
+          44
+        ],
+        "color": "#171d32ff"
+      },
+      {
+        "pixels": 2,
+        "bounds": [
+          47,
+          37,
+          49,
+          38
+        ],
+        "color": "#dfae62ff"
+      },
+      {
+        "pixels": 2,
+        "bounds": [
+          40,
+          35,
+          42,
+          36
+        ],
+        "color": "#dfae62ff"
+      },
+      {
+        "pixels": 2,
+        "bounds": [
+          16,
+          32,
+          18,
+          33
+        ],
+        "color": "#dfae62ff"
+      },
+      {
+        "pixels": 2,
+        "bounds": [
+          21,
+          31,
+          23,
+          32
+        ],
+        "color": "#a14b51ff"
+      },
+      {
+        "pixels": 2,
+        "bounds": [
+          18,
+          31,
+          20,
+          32
+        ],
+        "color": "#dfae62ff"
+      },
+      {
+        "pixels": 2,
+        "bounds": [
+          34,
+          29,
+          36,
+          30
+        ],
+        "color": "#9b6039ff"
+      },
+      {
+        "pixels": 2,
+        "bounds": [
+          27,
+          28,
+          29,
+          29
+        ],
+        "color": "#dfae62ff"
+      },
+      {
+        "pixels": 2,
+        "bounds": [
+          26,
+          26,
+          28,
+          27
+        ],
+        "color": "#623242ff"
+      },
+      {
+        "pixels": 2,
+        "bounds": [
+          51,
+          13,
+          52,
+          15
+        ],
+        "color": "#b8d5dfff"
+      },
+      {
+        "pixels": 2,
+        "bounds": [
+          50,
+          13,
+          51,
+          15
+        ],
+        "color": "#171d32ff"
+      },
+      {
+        "pixels": 2,
+        "bounds": [
+          27,
+          12,
+          29,
+          13
+        ],
+        "color": "#7289a3ff"
+      }
+    ],
+    "largest_limit": 64
+  },
+  "contrast": {
+    "method": "sRGB relative luminance ratio, RGB channels of top 32 threshold-visible swatches; alpha not composited; not an accessibility verdict",
+    "minimum": 1.0185219706260638,
+    "maximum": 14.413203866240105,
+    "pairs": 55
+  },
+  "connectivity": 4,
+  "cluster_definition": "exact RGBA 4-connected pixels",
+  "source": {
+    "crop": {
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64
+    },
+    "frame": 1,
+    "revision": 31
+  },
+  "coordinate_origin": "crop_local; add source.crop.x/y for canvas coordinates",
+  "document_palette": [
+    {
+      "colors": [
+        "#00000000",
+        "#171d32ff",
+        "#714b3cff",
+        "#623242ff",
+        "#35425eff",
+        "#a14b51ff",
+        "#de7a64ff",
+        "#dfae62ff",
+        "#7289a3ff",
+        "#b8d5dfff"
+      ],
+      "frame": 1
+    }
+  ]
+}
