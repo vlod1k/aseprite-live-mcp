@@ -35,7 +35,7 @@ packages = ["src/aseprite_mcp"]
 "THIRD_PARTY_NOTICES.md" = "aseprite_mcp/resources/THIRD_PARTY_NOTICES.md"
 
 [tool.hatch.build.targets.sdist]
-only-include = ["src", "extension", "skills/aseprite-pixel-art", "scripts", "tests", "docs", "benchmarks", "examples", "README.md", "ARCHITECTURE.md", "PLAN.md", "RESEARCH.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "pyproject.toml", "uv.lock", "requirements.lock"]
+only-include = ["src", "extension", "skills/aseprite-pixel-art", "scripts", "tests", "docs", "benchmarks", "examples", "README.md", "ARCHITECTURE.md", "RESEARCH.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "pyproject.toml", "uv.lock", "requirements.lock"]
 exclude = ["extension/config.lua", "**/__pycache__", "**/*.pyc"]
 
 [dependency-groups]

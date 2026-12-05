@@ -85,7 +85,7 @@ Timeout не означает откат: уже начавшийся Lua-выз
 | Экспорт | PNG/GIF/sprite sheet; tileset и Unity asset bundle после подтверждения API |
 | История | undo/redo, checkpoints, restore, change summary |
 
-Только реализованные инструменты регистрируются. Неподдержанные возможности не рекламировать как работающие. Каталог целевых инструментов из задания покрывается этими семействами по этапам PLAN.md.
+Только реализованные инструменты регистрируются. Неподдержанные возможности не рекламировать как работающие. Каталог целевых инструментов из задания покрывается этими семействами по этапам разработки.
 
 ## Превью и технический анализ
 
@@ -110,7 +110,7 @@ Checkpoint — снимок `.aseprite` плюс metadata (активный ка
 ## Структура репозитория после утверждения
 
 ```text
-AGENTS.md  PLAN.md  ARCHITECTURE.md  RESEARCH.md  README.md
+AGENTS.md  ARCHITECTURE.md  RESEARCH.md  README.md
 pyproject.toml  uv.lock  THIRD_PARTY_NOTICES
 src/aseprite_mcp/
   server.py  config.py  errors.py
